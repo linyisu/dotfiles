@@ -1,0 +1,131 @@
+{
+  "module": {
+    "prefix": "module",
+    "body": [
+      "module ${1:top_module} (",
+      "\t${2}",
+      ");",
+      "\t${0}",
+      "endmodule"
+    ],
+    "description": "module ... endmodule"
+  },
+  "assign": {
+    "prefix": "assign",
+    "body": "assign ",
+    "description": "assign keyword"
+  },
+  "wire": {
+    "prefix": "wire",
+    "body": "wire ",
+    "description": "wire keyword"
+  },
+  "reg": {
+    "prefix": "reg",
+    "body": "reg ",
+    "description": "reg keyword"
+  },
+  "logic": {
+    "prefix": "logic",
+    "body": "logic ",
+    "description": "logic keyword"
+  },
+  "input": {
+    "prefix": "input",
+    "body": "input ",
+    "description": "input keyword"
+  },
+  "output": {
+    "prefix": "output",
+    "body": "output ",
+    "description": "output keyword"
+  },
+  "parameter": {
+    "prefix": "parameter",
+    "body": "parameter ",
+    "description": "parameter keyword"
+  },
+  "localparam": {
+    "prefix": "localparam",
+    "body": "localparam ",
+    "description": "localparam keyword"
+  },
+  "genvar": {
+    "prefix": "genvar",
+    "body": "genvar ",
+    "description": "genvar keyword"
+  },
+  "generate": {
+    "prefix": "generate",
+    "body": [
+      "generate",
+      "\t${0}",
+      "endgenerate"
+    ],
+    "description": "generate ... endgenerate"
+  },
+  "begin": {
+    "prefix": "begin",
+    "body": [
+      "begin",
+      "\t${0}",
+      "end"
+    ],
+    "description": "begin ... end"
+  },
+  "always": {
+    "prefix": "always",
+    "body": [
+      "always @(${1:*}) begin",
+      "\t${0}",
+      "end"
+    ],
+    "description": "always @(...) begin ... end"
+  },
+  "always_ff": {
+    "prefix": "always_ff",
+    "body": [
+      "always @(posedge ${1:clk} or negedge ${2:rst_n}) begin",
+      "\tif (!${2:rst_n}) begin",
+      "\t\t${3}",
+      "\tend else begin",
+      "\t\t${0}",
+      "\tend",
+      "end"
+    ],
+    "description": "always @(posedge clk or negedge rst_n)"
+  },
+  "case": {
+    "prefix": "case",
+    "body": [
+      "case (${1:sel})",
+      "\t${2}: begin",
+      "\t\t${3}",
+      "\tend",
+      "\tdefault: begin",
+      "\t\t${0}",
+      "\tend",
+      "endcase"
+    ],
+    "description": "case ... endcase"
+  },
+  "initial": {
+    "prefix": "initial",
+    "body": [
+      "initial begin",
+      "\t${0}",
+      "end"
+    ],
+    "description": "initial begin ... end"
+  },
+  "posedge": {
+    "prefix": "posedge",
+    "body": "posedge ",
+    "description": "posedge keyword"
+  },
+  "negedge": {
+    "prefix": "negedge",
+    "body": "negedge ",
+    "description": "negedge keyword"
+  }
+}

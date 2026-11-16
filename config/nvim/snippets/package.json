@@ -1,0 +1,11 @@
+{
+  "name": "verilog-hdl-snippets",
+  "contributes": {
+    "snippets": [
+      {
+        "language": ["verilog", "systemverilog"],
+        "path": "./verilog.json"
+      }
+    ]
+  }
+}

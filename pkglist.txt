@@ -1,0 +1,31 @@
+# Terminal & Shell
+ghostty
+fish
+starship
+zoxide
+fzf
+yazi
+btop
+tree
+jq
+moreutils
+wl-clipboard
+xclip
+fastfetch
+
+# Git & Network CLI
+git
+github-cli
+curl
+wget
+unzip
+
+# Fonts
+ttf-jetbrains-mono-nerd
+noto-fonts-cjk
+noto-fonts-emoji
+
+# Editors
+neovim
+tree-sitter-cli
+zed
