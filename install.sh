@@ -159,8 +159,15 @@ link_configs() {
   backup_and_link "$DOTFILES_DIR/config/ghostty" "$HOME/.config/ghostty"
   backup_and_link "$DOTFILES_DIR/config/nvim" "$HOME/.config/nvim"
   backup_and_link "$DOTFILES_DIR/config/zed" "$HOME/.config/zed"
+  backup_and_link "$DOTFILES_DIR/config/yazi" "$HOME/.config/yazi"
   backup_and_link "$DOTFILES_DIR/config/fontconfig" "$HOME/.config/fontconfig"
   backup_and_link "$DOTFILES_DIR/config/git/ignore" "$HOME/.config/git/ignore"
+  backup_and_link "$DOTFILES_DIR/config/niri" "$HOME/.config/niri"
+  backup_and_link "$DOTFILES_DIR/config/noctalia/config.toml" "$HOME/.config/noctalia/config.toml"
+  backup_and_link "$DOTFILES_DIR/config/jj/config.toml" "$HOME/.config/jj/config.toml"
+  backup_and_link "$DOTFILES_DIR/config/jj-bond" "$HOME/.config/jj-bond"
+  backup_and_link "$DOTFILES_DIR/config/xdg-terminals.list" "$HOME/.config/xdg-terminals.list"
+  backup_and_link "$DOTFILES_DIR/config/niri-xdg-terminals.list" "$HOME/.config/niri-xdg-terminals.list"
 
   # Link fish files individually so local fish_variables stays outside git.
   backup_and_link "$DOTFILES_DIR/config/fish/config.fish" "$HOME/.config/fish/config.fish"
@@ -176,15 +183,21 @@ sync_nvim_plugins() {
   if ! command -v nvim >/dev/null 2>&1; then
     return 0
   fi
-  info "Pre-installing Neovim plugins (vim.pack)..."
+  info "Pre-installing Neovim plugins (lazy.nvim) and formatters (Mason)..."
   if [[ $DRY_RUN -eq 1 ]]; then
-    printf '[dry-run] nvim --headless -c qa!\n'
+    printf '[dry-run] nvim --headless "+Lazy! sync" +qa\n'
+    printf '[dry-run] nvim --headless "+MasonInstall prettierd taplo stylua shfmt" +qa\n'
     return 0
   fi
-  if ! nvim --headless -c 'qa!'; then
+  if ! nvim --headless "+Lazy! sync" +qa; then
     warn "Neovim plugin sync had warnings/errors; plugins will finish installing on first interactive launch."
   else
     ok "Neovim plugins synced"
+  fi
+  if ! nvim --headless "+MasonInstall prettierd taplo stylua shfmt" +qa; then
+    warn "Mason formatter install had warnings/errors; you can run :MasonInstall inside Neovim later."
+  else
+    ok "Mason formatters installed"
   fi
 }
 

@@ -1,0 +1,26 @@
+[bar.default]
+margin_ends = 0
+margin_edge = 0
+radius = 0
+concave_edge_corners = false
+
+[widget.clock]
+type = "clock"
+format = "{:%Y-%m-%d %A %H:%M:%S}"
+tooltip_format = "{:%Y-%m-%d %A}"
+
+[widget.date]
+type = "clock"
+format = "{:%Y-%m-%d %A %H:%M:%S}"
+tooltip_format = "{:%Y-%m-%d %A}"
+
+[widget.media]
+type = "media"
+hide_when_no_media = true
+hide_when_idle = true
+
+[osd.kinds]
+keyboard_layout = false
+
+[shell.launcher]
+default_view = "all"

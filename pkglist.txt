@@ -4,7 +4,11 @@ fish
 starship
 zoxide
 fzf
+ripgrep
+fd
+bat
 yazi
+chafa
 btop
 tree
 jq
@@ -15,10 +19,22 @@ fastfetch
 
 # Git & Network CLI
 git
+jujutsu
+git-delta
 github-cli
 curl
 wget
 unzip
+
+# Runtimes / Build & Formatters
+nodejs
+npm
+python
+gcc
+make
+stylua
+shfmt
+prettier
 
 # Fonts
 ttf-jetbrains-mono-nerd

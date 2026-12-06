@@ -24,7 +24,7 @@
   "buffer_font_family": ".ZedMono",
   "edit_predictions": {
     "mode": "subtle",
-    "provider": "copilot",
+    "provider": "copilot"
   },
   "inlay_hints": {
     "enabled": true
@@ -67,7 +67,7 @@
   "theme": {
     "mode": "light",
     "light": "Ayu Light",
-    "dark": "Ayu Mirage",
+    "dark": "Ayu Mirage"
   },
 
   "vim_mode": true,

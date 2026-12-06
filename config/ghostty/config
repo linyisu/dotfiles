@@ -1,3 +1,6 @@
+# Shell
+command = /usr/bin/fish
+
 # Font Configuration
 font-family = Maple Mono NF CN
 font-size = 14
