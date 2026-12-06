@@ -55,7 +55,26 @@ vim.api.nvim_create_user_command("Run", function(cmd_opts)
 	end
 end, { nargs = "+", complete = "shellcmd" })
 
-vim.keymap.set("n", "<leader>!", ":Run ", { desc = "Run command in side terminal" })
+-- 后台静默单次运行命令（不开分屏、不阻塞画面，结束后通过通知反馈结果）
+vim.api.nvim_create_user_command("Bg", function(cmd_opts)
+	local cmd = cmd_opts.args
+	Snacks.notify.info("Running in background: `" .. cmd .. "`", { title = "Bg" })
+	vim.system({ "sh", "-c", cmd }, { text = true }, function(res)
+		vim.schedule(function()
+			local out = vim.trim((res.stdout or "") .. "\n" .. (res.stderr or ""))
+			if res.code == 0 then
+				local msg = out ~= "" and out or ("`" .. cmd .. "` finished (exit 0)")
+				Snacks.notify.info(msg, { title = "Bg Done" })
+			else
+				local msg = out ~= "" and out or ("`" .. cmd .. "` exited with code " .. res.code)
+				Snacks.notify.error(msg, { title = "Bg Failed (" .. res.code .. ")" })
+			end
+			vim.cmd.checktime()
+		end)
+	end)
+end, { nargs = "+", complete = "shellcmd" })
+
+vim.keymap.set("n", "<leader>!", ":Bg ", { desc = "Run command in background" })
 -- 让 :! 自动转为 :Run 在右侧终端执行（不影响 :q! 或 :'<,'>! 等用法）
 vim.cmd([[cnoreabbrev <expr> ! (getcmdtype() == ':' && getcmdline() == '!') ? 'Run' : '!']])
 vim.keymap.set("c", "<CR>", function()

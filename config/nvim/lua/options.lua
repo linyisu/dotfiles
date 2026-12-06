@@ -21,6 +21,7 @@ vim.opt.splitbelow = true -- open new vertical split bottom
 vim.opt.splitright = true -- open new horizontal splits right
 -- vim.opt.termguicolors = true        -- enabl 24-bit RGB color in the TUI
 vim.opt.showmode = false -- we are experienced, wo don't need the "-- INSERT --" mode hint
+vim.opt.confirm = true -- 未保存退出时弹出确认提示，而不是直接报错 E37/E162
 
 -- disable netrw at the very start of your init.lua
 -- vim.g.loaded_netrw = 1

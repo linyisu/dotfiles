@@ -81,3 +81,77 @@ vim.api.nvim_create_autocmd("FileType", {
 		end)
 	end,
 })
+
+-- 光标所在行的诊断信息：在虚拟行最左侧从头完整换行显示，不被右侧截断
+local diag_ns = vim.api.nvim_create_namespace("cursor_line_diagnostics")
+local diag_hl = {
+	[vim.diagnostic.severity.ERROR] = "DiagnosticVirtualTextError",
+	[vim.diagnostic.severity.WARN] = "DiagnosticVirtualTextWarn",
+	[vim.diagnostic.severity.INFO] = "DiagnosticVirtualTextInfo",
+	[vim.diagnostic.severity.HINT] = "DiagnosticVirtualTextHint",
+}
+local diag_icon = {
+	[vim.diagnostic.severity.ERROR] = " ",
+	[vim.diagnostic.severity.WARN] = " ",
+	[vim.diagnostic.severity.INFO] = " ",
+	[vim.diagnostic.severity.HINT] = " ",
+}
+
+local function wrap_line(text, width)
+	local out = {}
+	while vim.fn.strdisplaywidth(text) > width do
+		local cut = vim.fn.strcharpart(text, 0, width)
+		local space = cut:match("^(.*)%s+%S*$")
+		if space and #space > math.floor(width * 0.4) then
+			cut = space
+		end
+		table.insert(out, cut)
+		text = vim.trim(text:sub(#cut + 1))
+	end
+	if text ~= "" or #out == 0 then
+		table.insert(out, text)
+	end
+	return out
+end
+
+local function render_cursor_diagnostics(buf)
+	if not vim.api.nvim_buf_is_valid(buf) then
+		return
+	end
+	vim.api.nvim_buf_clear_namespace(buf, diag_ns, 0, -1)
+	if vim.api.nvim_get_current_buf() ~= buf then
+		return
+	end
+	local lnum = vim.api.nvim_win_get_cursor(0)[1] - 1
+	local diags = vim.diagnostic.get(buf, { lnum = lnum })
+	if #diags == 0 then
+		return
+	end
+	local win_w = math.max(30, vim.api.nvim_win_get_width(0) - 8)
+	local virt_lines = {}
+	for _, d in ipairs(diags) do
+		local hl = diag_hl[d.severity] or "DiagnosticVirtualTextInfo"
+		local icon = diag_icon[d.severity] or "● "
+		local first = true
+		for raw_line in (d.message .. "\n"):gmatch("(.-)\n") do
+			for _, chunk in ipairs(wrap_line(raw_line, win_w)) do
+				local prefix = first and (" " .. icon) or "    "
+				first = false
+				table.insert(virt_lines, { { prefix .. chunk, hl } })
+			end
+		end
+	end
+	if #virt_lines > 0 then
+		vim.api.nvim_buf_set_extmark(buf, diag_ns, lnum, 0, {
+			virt_lines = virt_lines,
+			virt_lines_above = false,
+		})
+	end
+end
+
+vim.api.nvim_create_autocmd({ "CursorMoved", "CursorMovedI", "DiagnosticChanged", "BufEnter" }, {
+	group = augroup("cursor_line_diagnostics"),
+	callback = function(args)
+		render_cursor_diagnostics(args.buf)
+	end,
+})

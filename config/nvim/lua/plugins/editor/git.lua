@@ -1,5 +1,13 @@
 return {
 	{
+		"linyisu/jj-bond.nvim",
+		cmd = "JJBond",
+		keys = {
+			{ "<leader>jb", "<cmd>JJBond<cr>", desc = "Open jj-bond" },
+		},
+		opts = {},
+	},
+	{
 		"cradiy/diffview.nvim",
 		event = "VeryLazy",
 		config = true,

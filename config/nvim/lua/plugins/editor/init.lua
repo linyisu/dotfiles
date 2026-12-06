@@ -30,7 +30,7 @@ return {
 		event = "InsertEnter",
 		config = function()
 			require("nvim-autopairs").setup({
-				check_ts = true,
+				check_ts = false, -- 不依赖 Treesitter 状态，任何时候都稳定补全括号
 				disable_filetype = { "TelescopePrompt", "vim" },
 				fast_wrap = {
 					chars = { "{", "[", "(", '"', "'" },

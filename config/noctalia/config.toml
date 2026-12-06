@@ -21,6 +21,8 @@ hide_when_idle = true
 
 [osd.kinds]
 keyboard_layout = false
+lock_keys = false
+privacy = false
 
 [shell.launcher]
 default_view = "all"
