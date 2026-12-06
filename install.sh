@@ -160,6 +160,7 @@ link_configs() {
   backup_and_link "$DOTFILES_DIR/config/nvim" "$HOME/.config/nvim"
   backup_and_link "$DOTFILES_DIR/config/zed" "$HOME/.config/zed"
   backup_and_link "$DOTFILES_DIR/config/yazi" "$HOME/.config/yazi"
+  backup_and_link "$DOTFILES_DIR/config/lsd" "$HOME/.config/lsd"
   backup_and_link "$DOTFILES_DIR/config/fontconfig" "$HOME/.config/fontconfig"
   backup_and_link "$DOTFILES_DIR/config/git/ignore" "$HOME/.config/git/ignore"
   backup_and_link "$DOTFILES_DIR/config/niri" "$HOME/.config/niri"
