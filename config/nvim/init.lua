@@ -17,7 +17,8 @@ vim.opt.rtp:prepend(lazypath)
 -- vim.fn.sign_define("DiagnosticSignHint", { text = "󰌵", texthl = "DiagnosticSignHint" })
 
 vim.diagnostic.config({
-	virtual_text = true,
+	virtual_text = false,
+	virtual_lines = true, -- 在报错行下方自动换行显示完整诊断信息
 	signs = {
 		text = {
 			[vim.diagnostic.severity.ERROR] = " ",

@@ -18,17 +18,71 @@ return {
 			},
 		},
 		explorer = { enabled = true },
-		indent = { enabled = true },
+		indent = {
+			enabled = true,
+			indent = { char = "▏" }, -- 靠单元格左边缘绘制，视觉上对齐首字符前面
+			scope = { char = "▏" },
+			animate = { enabled = false }, -- 关闭缩进线逐行点亮动画，直接显示
+		},
 		input = { enabled = true },
 		notifier = {
 			enabled = true,
 			timeout = 3000,
 		},
-		picker = { enabled = true },
+		picker = {
+			enabled = true,
+			focus = "input", -- 所有 picker 默认聚焦到输入框
+			on_show = function()
+				vim.schedule(vim.cmd.stopinsert) -- 打开后保持 Normal 模式
+			end,
+			sources = {
+				explorer = {
+					focus = "input", -- 覆盖 explorer 默认的 focus = "list"
+					layout = {
+						preset = "sidebar",
+						preview = false,
+						layout = {
+							backdrop = false,
+							width = 34,
+							min_width = 34,
+							height = 0,
+							position = "left",
+							border = "none",
+							box = "vertical",
+							{
+								win = "input",
+								height = 1,
+								border = "bottom", -- 只保留底部分割线，去掉多余边框让输入框更紧凑
+								title = "{title} {live} {flags}",
+								title_pos = "center",
+							},
+							{ win = "list", border = "none" },
+						},
+					},
+					win = {
+						input = {
+							keys = {
+								-- Normal 模式下按 /（或方向下/Tab）切换到下方文件列表
+								["/"] = { "focus_list", mode = { "n" } },
+							},
+						},
+						list = {
+							keys = {
+								-- 在文件列表里按 / 切回搜索框
+								["/"] = "focus_input",
+							},
+						},
+					},
+				},
+			},
+		},
 		quickfile = { enabled = true },
 		scope = { enabled = true },
 		scroll = { enabled = false },
 		statuscolumn = { enabled = true },
+		terminal = {
+			auto_insert = false, -- 跳转到终端窗口时保持 Normal 模式，不自动进入 TERMINAL 模式
+		},
 		words = { enabled = true },
 		styles = {
 			notification = {
@@ -71,6 +125,13 @@ return {
 				Snacks.explorer()
 			end,
 			desc = "File Explorer",
+		},
+		{
+			"<leader>h",
+			function()
+				Snacks.dashboard()
+			end,
+			desc = "Home (Dashboard)",
 		},
 		-- find
 		{

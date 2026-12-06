@@ -21,6 +21,7 @@ map("i", "<C-r>", "", { noremap = true, silent = true })
 
 map("n", "<leader>cr", ":lua vim.lsp.buf.rename()<CR>", { desc = "Lsp rename" })
 map("n", "<leader>ca", ":FzfLua lsp_code_actions<CR>", { desc = "Code action" })
+map("n", "gl", ":lua vim.diagnostic.open_float({ border = 'rounded' })<CR>", { desc = "Line Diagnostics" })
 
 -- map("n", "gr", ":FzfLua lsp_references<CR>", { desc = "References" })
 -- map("n", "gD", ":FzfLua lsp_declarations<CR>", { desc = "Goto Declaration" })
@@ -37,3 +38,38 @@ map("v", "<", "<gv", opts)
 map("v", ">", ">gv", opts)
 
 map("n", "<leader>l", "<cmd>Lazy<cr>", { desc = "Lazy" })
+
+-- 右侧分屏终端与非阻塞命令运行（打开交互式 Shell 并发送首条命令，跑完可继续在里面输入）
+vim.api.nvim_create_user_command("Run", function(cmd_opts)
+	local term = Snacks.terminal.open(nil, {
+		win = { position = "right", width = 0.45 },
+		auto_insert = false,
+	})
+	if term and term.buf then
+		vim.defer_fn(function()
+			local job_id = vim.b[term.buf] and vim.b[term.buf].terminal_job_id
+			if job_id then
+				vim.fn.chansend(job_id, cmd_opts.args .. "\n")
+			end
+		end, 80)
+	end
+end, { nargs = "+", complete = "shellcmd" })
+
+vim.keymap.set("n", "<leader>!", ":Run ", { desc = "Run command in side terminal" })
+-- 让 :! 自动转为 :Run 在右侧终端执行（不影响 :q! 或 :'<,'>! 等用法）
+vim.cmd([[cnoreabbrev <expr> ! (getcmdtype() == ':' && getcmdline() == '!') ? 'Run' : '!']])
+vim.keymap.set("c", "<CR>", function()
+	if vim.fn.getcmdtype() == ":" then
+		local args = vim.fn.getcmdline():match("^!%s*(.+)$")
+		if args then
+			return "<C-u>Run " .. args .. "<CR>"
+		end
+	end
+	return "<CR>"
+end, { expr = true, desc = "Run :! in side terminal" })
+vim.keymap.set("n", "<leader>tt", function()
+	Snacks.terminal.toggle(nil, {
+		win = { position = "right", width = 0.45 },
+		auto_insert = false,
+	})
+end, { desc = "Toggle right terminal" })

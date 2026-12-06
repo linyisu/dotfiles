@@ -14,10 +14,11 @@ return {
 				silent = true,
 				opts = {
 					border = "rounded",
+					size = { max_width = 70, max_height = 15 },
 				},
 			},
 			signature = {
-				enabled = true,
+				enabled = false, -- 改由 blink.cmp 提供更轻量的签名提示，避免 noice 解析长文档卡顿
 			},
 		},
 		routes = {
@@ -49,6 +50,14 @@ return {
 
 						{ find = ".*-32603.*" },
 						{ find = ".*-32802.*" },
+					},
+				},
+				opts = { skip = true },
+			},
+			{
+				filter = {
+					any = {
+						{ find = "get_buffers_by_client_id" },
 					},
 				},
 				opts = { skip = true },

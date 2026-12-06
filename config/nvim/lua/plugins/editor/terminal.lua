@@ -25,11 +25,11 @@ return {
 		---@module 'edgy'
 		---@param opts Edgy.Config
 		opts = function(_, opts)
-			for _, pos in ipairs({ "top", "bottom", "left", "right" }) do
+			for _, pos in ipairs({ "top", "bottom", "left" }) do
 				opts[pos] = opts[pos] or {}
 				table.insert(opts[pos], {
 					ft = "snacks_terminal",
-					size = { height = 0.4 },
+					size = { width = 0.45, height = 0.4 },
 					title = "🦀 LazyTerm",
 					filter = function(_, win)
 						return vim.w[win].snacks_win

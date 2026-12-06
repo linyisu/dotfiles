@@ -9,6 +9,11 @@ vim.g.rustaceanvim = {
 		default_settings = {
 			-- rust-analyzer language server configuration
 			["rust-analyzer"] = {
+				cargo = {
+					buildScripts = {
+						enable = false,
+					},
+				},
 				check = {
 					command = "check",
 				},

@@ -31,7 +31,6 @@ return {
 				-- use 'inherit' to inherit mappings from top level `keymap` config
 				keymap = {
 					preset = "cmdline",
-					["<Tab>"] = { "select_and_accept", "fallback" },
 					["<Up>"] = { "select_prev", "fallback" },
 					["<Down>"] = { "select_next", "fallback" },
 					["<C-k>"] = { "select_prev", "fallback" },
@@ -85,6 +84,11 @@ return {
 				documentation = {
 					auto_show = true,
 					auto_show_delay_ms = 200,
+					window = {
+						max_width = 50,
+						max_height = 12,
+						border = "rounded",
+					},
 				},
 				ghost_text = {
 					enabled = vim.g.ai_cmp,
@@ -96,6 +100,16 @@ return {
 				},
 				list = {
 					selection = { preselect = true, auto_insert = false },
+				},
+			},
+			signature = {
+				enabled = true,
+				window = {
+					border = "rounded",
+					max_width = 60,
+					max_height = 8,
+					direction_priority = { "s", "n" }, -- 优先显示在光标下方
+					show_documentation = false, -- 只显示函数/泛型签名，不渲染长篇文档避免卡顿
 				},
 			},
 			appearance = {

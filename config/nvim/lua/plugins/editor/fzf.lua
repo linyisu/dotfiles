@@ -35,6 +35,7 @@ return {
 
 			fzf_opts = {
 				["--no-scrollbar"] = true,
+				["--wrap"] = true,
 				["--walker-skip='target,build,node_modules'"] = true,
 			},
 			defaults = {
@@ -109,7 +110,15 @@ return {
 					child_prefix = false,
 				},
 				code_actions = {
+					silent = true,
 					previewer = vim.fn.executable("delta") == 1 and "codeaction_native" or nil,
+					winopts = {
+						preview = {
+							layout = "vertical",
+							vertical = "down:60%",
+							wrap = true,
+						},
+					},
 				},
 			},
 		}
