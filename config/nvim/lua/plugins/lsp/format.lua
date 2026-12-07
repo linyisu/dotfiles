@@ -7,6 +7,7 @@ return {
 			-- python = { "isort", "black" },
 			-- You can customize some of the format options for the filetype (:help conform.format)
 			rust = { "rustfmt", lsp_format = "fallback" },
+			go = { "goimports", "gofumpt", lsp_format = "fallback" },
 			toml = { "taplo", "format", lsp_format = "fallback" },
 			sh = { "shfmt", "-w", "-i", "2", "-bn", "-ci", lsp_format = "fallback" },
 			-- Conform will run the first available formatter

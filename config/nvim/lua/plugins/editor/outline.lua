@@ -12,11 +12,12 @@ return {
 		keys = { { "<leader>cs", "<cmd>Outline<cr>", desc = "Toggle Outline" } },
 		cmd = "Outline",
 		opts = function()
+			local Cfg = require("config")
 			local defaults = require("outline.config").defaults
 			local opts = {
 				symbols = {
 					icons = {},
-					filter = vim.deepcopy(CradiyVim.kind_filter),
+					filter = vim.deepcopy(Cfg.kind_filter),
 				},
 				keymaps = {
 					up_and_jump = "<up>",
@@ -26,7 +27,7 @@ return {
 
 			for kind, symbol in pairs(defaults.symbols.icons) do
 				opts.symbols.icons[kind] = {
-					icon = CradiyVim.icons.kinds[kind] or symbol.icon,
+					icon = Cfg.icons.kinds[kind] or symbol.icon,
 					hl = symbol.hl,
 				}
 			end

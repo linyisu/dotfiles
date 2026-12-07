@@ -1,3 +1,5 @@
+local Cfg = require("config")
+
 return {
 	{
 		"saghen/blink.cmp",
@@ -123,7 +125,7 @@ return {
 
 				kind_icons = vim.tbl_extend("keep", {
 					Color = "██", -- Use block instead of icon for color items to make swatches more usable
-				}, CradiyVim.icons),
+				}, Cfg.icons.kinds),
 			},
 
 			-- Default list of enabled providers defined so that you can extend it

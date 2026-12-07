@@ -2,6 +2,12 @@
 # ~/.bashrc
 #
 
+export PATH="$PATH:$HOME/.local/bin"
+
+# Load machine-local Bash settings (PATH, conda/nvm, FISH_DISABLE_AUTO_START, etc.)
+# before switching interactive sessions to fish so exported variables are inherited.
+[[ -f "$HOME/.bashrc.local" ]] && . "$HOME/.bashrc.local"
+
 # If not running interactively, don't do anything
 [[ $- != *i* ]] && return
 
@@ -18,5 +24,3 @@ if command -v fish >/dev/null 2>&1 && [[ -z ${FISH_DISABLE_AUTO_START:-} ]] && [
     exec fish
   fi
 fi
-
-export PATH="$PATH:$HOME/.local/bin"

@@ -4,8 +4,29 @@ return {
 	require("plugins.lsp.lspconfig"),
 	{
 		"williamboman/mason.nvim",
-		config = function()
-			require("mason").setup({})
+		opts_extend = { "ensure_installed" },
+		opts = {
+			ensure_installed = {
+				"goimports",
+				"gofumpt",
+				"gomodifytags",
+				"impl",
+				"delve",
+			},
+		},
+		config = function(_, opts)
+			require("mason").setup(opts)
+			local mr = require("mason-registry")
+			mr.refresh(function()
+				for _, tool in ipairs(opts.ensure_installed or {}) do
+					if mr.has_package(tool) then
+						local p = mr.get_package(tool)
+						if not p:is_installed() and not p:is_installing() then
+							p:install()
+						end
+					end
+				end
+			end)
 		end,
 	},
 	{ "b0o/schemastore.nvim", lazy = true },
@@ -26,6 +47,7 @@ return {
 				"jsonls",
 				"vtsls",
 				"cssls",
+				"gopls",
 			},
 		},
 	},

@@ -1,3 +1,5 @@
+local Cfg = require("config")
+
 return {
 	"ibhagwan/fzf-lua",
 	cmd = "FzfLua",
@@ -124,10 +126,10 @@ return {
 		}
 	end,
 	init = function()
-		CradiyVim.on_very_lazy(function()
+		Cfg.on_very_lazy(function()
 			vim.ui.select = function(...)
 				require("lazy").load({ plugins = { "fzf-lua" } })
-				local opts = CradiyVim.opts("fzf-lua") or {}
+				local opts = Cfg.opts("fzf-lua") or {}
 				require("fzf-lua").register_ui_select(opts.ui_select or nil)
 				return vim.ui.select(...)
 			end

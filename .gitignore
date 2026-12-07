@@ -1,0 +1,14 @@
+# Machine-specific monitor layout, cursor DPI, and local overrides
+config/niri/dms/outputs.kdl
+config/niri/dms/cursor.kdl
+config/niri/dms/windowrules.kdl
+config/niri/local.kdl
+config/ghostty/local
+config/fish/local.fish
+config/jj/conf.d/
+config/nvim/lua/local.lua
+home/*.local
+
+# Runtime-installed Yazi plugins/flavors if ever created inside repo
+config/yazi/plugins/
+config/yazi/flavors/

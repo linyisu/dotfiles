@@ -10,6 +10,7 @@ bat
 lsd
 vivid
 yazi
+ouch
 chafa
 btop
 tree

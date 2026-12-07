@@ -9,6 +9,10 @@ return {
 			ts.setup()
 			ts.install({
 				"c",
+				"go",
+				"gomod",
+				"gowork",
+				"gosum",
 				"lua",
 				"rust",
 				-- "ron",

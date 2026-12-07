@@ -8,7 +8,7 @@ return {
 		opts = {},
 	},
 	{
-		"cradiy/diffview.nvim",
+		"sindrets/diffview.nvim",
 		event = "VeryLazy",
 		config = true,
 	},

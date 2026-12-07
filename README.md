@@ -4,13 +4,13 @@
 
 ## 里面有什么
 
-- **桌面与窗口管理**：`niri`（含 `dms/` 与 `noctalia-binds.kdl`）、`noctalia`、`xdg-terminals.list`
+- **桌面与窗口管理**：`niri`（含 `dms/` 与 `noctalia-binds.kdl`）、`noctalia`、`xdg-terminals.list`、Nautilus/GTK 侧栏书签（`config/gtk/bookmarks`）
 - **终端与文件管理**：`ghostty`（Maple Mono NF CN + 光标拖尾 shader）、`yazi`
 - **Shell**：`fish`、`bash`、`starship`、`zoxide`、`fzf`、`ripgrep`、`fd`、`bat`、`git-delta` 等（见 `pkglist.txt`）
 - **编辑器**：
   - `neovim`：基于 `lazy.nvim`，主用 `snacks.nvim`、`blink.cmp`、`fzf-lua`、`conform.nvim`、`treesitter`、`mason`
   - `zed`：开启了 `vim_mode` 和 Ayu 主题
-- **字体与系统环境**：`Maple Mono NF CN`、`ttf-jetbrains-mono-nerd`、`fontconfig`、`environment.d`
+- **字体与系统环境**：`Maple Mono NF CN`、`ttf-jetbrains-mono-nerd`、`fontconfig`（`conf.d` 注入）、`environment.d`
 - **版本控制**：`.gitconfig`、全局 `ignore`、`jj`（`config.toml`）、`jj-bond`
 
 ## 使用方式
@@ -21,16 +21,29 @@ cd ~/dotfiles
 ./install.sh
 ```
 
-`install.sh` 会顺带把 `pkglist.txt` 里的包和 `Maple Mono NF CN` 字体装好，把原有冲突配置备份到 `~/.dotfiles-backup-<时间戳>/`，再把这里的配置软链接过去，最后跑一遍 `nvim --headless "+Lazy! sync" +qa` 拉齐插件。
+`install.sh` 会顺带把 `pkglist.txt` 里的包和 `Maple Mono NF CN` 字体装好，按**单文件细粒度**建立软链接（不会整目录吞掉原电脑的 `fish/conf.d`、`fontconfig`、`yazi/plugins`、`zed` 等配置），并自动把原电脑已有的屏幕分辨率/显卡、Shell 环境、Git/Jujutsu 身份等迁移保留到对应的 `*.local` 覆盖文件（同时完整备份到 `~/.dotfiles-backup-<时间戳>/`），最后合并同步 Nautilus 侧栏标签并拉齐 Neovim 插件。
 
 常用参数：
 
 ```bash
-./install.sh --links-only   # 只更新软链接（git pull 之后用这个）
-./install.sh --no-packages  # 跳过 pacman 装包
-./install.sh --no-fonts     # 跳过字体下载
-./install.sh --dry-run      # 只打印将要执行的操作
+./install.sh --links-only      # 只更新软链接和 Nautilus 侧栏书签
+./install.sh --skip-existing   # 只补齐缺失配置，绝不替换原电脑已有的文件
+./install.sh --no-adopt-local  # 不自动把原电脑已有配置迁移进 *.local（仍会备份）
+./install.sh --no-packages     # 跳过 pacman 装包
+./install.sh --no-fonts        # 跳过字体下载
+./install.sh --dry-run         # 只打印将要执行的操作
 ```
+
+## 跨电脑本地覆盖约定（不进版本库）
+
+每台电脑独有的硬件、屏幕分辨率、工作邮箱或私有环境变量放在以下本地文件中，会自动在基础配置之上生效：
+
+- **Niri（屏幕分辨率/缩放/双屏位置/指定显卡）**：`~/.config/niri/local.kdl` 与 `~/.config/niri/dms/outputs.kdl`
+- **Ghostty（字号/透明度/是否关 shader）**：`~/.config/ghostty/local`
+- **Fish / Bash（本机 PATH/环境变量）**：`~/.config/fish/local.fish`（或 `conf.d/*.fish`）、`~/.bashrc.local`、`~/.bash_profile.local`
+- **Git / Jujutsu（本机身份/代理/凭据）**：`~/.gitconfig.local`、`~/.config/jj/conf.d/99-local.toml`
+- **Neovim（本机私有配置）**：`~/.config/nvim/lua/local.lua`
+- **Nautilus 侧栏标签**：模板在 `config/gtk/bookmarks`（动态展开 `$HOME`），`install.sh` 会与本机已有书签去重合并写入 `~/.config/gtk-4.0/bookmarks` 并同步给 `gtk-3.0`。
 
 ## 几点备忘
 

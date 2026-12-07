@@ -3,6 +3,8 @@ local map = vim.api.nvim_set_keymap
 local opts = { noremap = true, silent = true }
 
 map("t", "<C-]>", "<C-\\><C-n>", opts)
+-- 禁用 q：宏录制暂时用不到，同时去掉误触 q: / q/ / q? 弹出的命令行窗口
+vim.keymap.set("n", "q", "<Nop>")
 map("n", "<C-z>", "", opts)
 map("t", "<C-z>", "", opts)
 

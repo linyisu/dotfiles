@@ -1,3 +1,7 @@
 [user]
 	email = linyisu1024@163.com
 	name = linyisu
+
+# Machine-local overrides (work email, proxy, credential helper, etc.)
+[include]
+	path = ~/.gitconfig.local

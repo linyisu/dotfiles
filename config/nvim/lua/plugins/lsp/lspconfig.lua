@@ -1,3 +1,5 @@
+local Cfg = require("config")
+
 return {
 	"neovim/nvim-lspconfig",
 	dependencies = { "saghen/blink.cmp" },
@@ -21,10 +23,10 @@ return {
 				severity_sort = true,
 				signs = {
 					text = {
-						[vim.diagnostic.severity.ERROR] = CradiyVim.icons.diagnostics.Error,
-						[vim.diagnostic.severity.WARN] = CradiyVim.icons.diagnostics.Warn,
-						[vim.diagnostic.severity.HINT] = CradiyVim.icons.diagnostics.Hint,
-						[vim.diagnostic.severity.INFO] = CradiyVim.icons.diagnostics.Info,
+						[vim.diagnostic.severity.ERROR] = Cfg.icons.diagnostics.Error,
+						[vim.diagnostic.severity.WARN] = Cfg.icons.diagnostics.Warn,
+						[vim.diagnostic.severity.HINT] = Cfg.icons.diagnostics.Hint,
+						[vim.diagnostic.severity.INFO] = Cfg.icons.diagnostics.Info,
 					},
 				},
 			},
@@ -132,6 +134,43 @@ return {
 				},
 				vtsls = {},
 				cssls = {},
+				gopls = {
+					settings = {
+						gopls = {
+							gofumpt = true,
+							codelenses = {
+								gc_details = false,
+								generate = true,
+								regenerate_cgo = true,
+								run_govulncheck = true,
+								test = true,
+								tidy = true,
+								upgrade_dependency = true,
+								vendor = true,
+							},
+							hints = {
+								assignVariableTypes = true,
+								compositeLiteralFields = true,
+								compositeLiteralTypes = true,
+								constantValues = true,
+								functionTypeParameters = true,
+								parameterNames = true,
+								rangeVariableTypes = true,
+							},
+							analyses = {
+								nilness = true,
+								unusedparams = true,
+								unusedwrite = true,
+								useany = true,
+							},
+							usePlaceholders = true,
+							completeUnimported = true,
+							staticcheck = true,
+							directoryFilters = { "-.git", "-.jj", "-.vscode", "-.idea", "-.vscode-test", "-node_modules" },
+							semanticTokens = true,
+						},
+					},
+				},
 			},
 			-- you can do any additional lsp server setup here
 			-- return true if you don't want this server to be setup with lspconfig

@@ -18,7 +18,7 @@ vim.opt.rtp:prepend(lazypath)
 
 vim.diagnostic.config({
 	virtual_text = false,
-	virtual_lines = false, -- 交由 tiny-inline-diagnostic.nvim 渲染
+	virtual_lines = false, -- LSP 启动后由 lspconfig.lua 按需开启 virtual_text
 	signs = {
 		text = {
 			[vim.diagnostic.severity.ERROR] = " ",
@@ -29,13 +29,15 @@ vim.diagnostic.config({
 	},
 })
 
-require("CradiyVim")
 require("options")
 require("lazy").setup("plugins")
 require("keymap")
 -- require("util")
 require("autocmd")
 require("colorscheme")
+
+-- Optional machine-local Neovim overrides (config/nvim/lua/local.lua, gitignored)
+pcall(require, "local")
 -- require("plugins")
 
 -- require("mason.config")

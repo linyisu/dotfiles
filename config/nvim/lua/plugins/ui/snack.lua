@@ -31,13 +31,8 @@ return {
 		},
 		picker = {
 			enabled = true,
-			focus = "input", -- 所有 picker 默认聚焦到输入框
-			on_show = function()
-				vim.schedule(vim.cmd.stopinsert) -- 打开后保持 Normal 模式
-			end,
 			sources = {
 				explorer = {
-					focus = "input", -- 覆盖 explorer 默认的 focus = "list"
 					layout = {
 						preset = "sidebar",
 						preview = false,
@@ -64,12 +59,17 @@ return {
 							keys = {
 								-- Normal 模式下按 /（或方向下/Tab）切换到下方文件列表
 								["/"] = { "focus_list", mode = { "n" } },
+								-- Ctrl+/ 同样切到列表：<C-/> 是 kitty 协议键码，<C-_> 是旧式终端发来的 0x1f
+								["<C-/>"] = { "focus_list", mode = { "n", "i" } },
+								["<C-_>"] = { "focus_list", mode = { "n", "i" } },
 							},
 						},
 						list = {
 							keys = {
 								-- 在文件列表里按 / 切回搜索框
 								["/"] = "focus_input",
+								["<C-/>"] = "focus_input",
+								["<C-_>"] = "focus_input",
 							},
 						},
 					},

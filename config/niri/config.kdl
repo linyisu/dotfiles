@@ -302,11 +302,12 @@ debug {
     honor-xdg-activation-with-invalid-serial
 }
 
+// Global transparency and background blur for all applications
 window-rule {
-    match app-id=r#"^com\.mitchellh\.ghostty$"#
     opacity 0.8
+    draw-border-with-background false
     background-effect {
-        blur false
+        blur true
         noise 0.05
     }
 }
@@ -325,14 +326,9 @@ recent-windows {
 include "dms/layout.kdl"
 include "dms/alttab.kdl"
 include "noctalia-binds.kdl"
-include "dms/outputs.kdl"
-include "dms/cursor.kdl"
-
-// Fallback for the laptop panel when hybrid-GPU DRM connector numbering changes.
-// DMS owns the eDP-1 rule; keep this persistent eDP-2 equivalent outside its generated file.
-output "eDP-2" {
-    mode "1920x1080@60.027"
-    scale 1.25
-    position x=0 y=288
-}
+include optional=true "dms/outputs.kdl"
+include optional=true "dms/cursor.kdl"
 include "dms/recent-windows.kdl"
+
+// Machine-specific overrides (monitor outputs, GPU render-drm-device, input tweaks, etc.)
+include optional=true "local.kdl"

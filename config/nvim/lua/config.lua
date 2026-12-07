@@ -1,4 +1,5 @@
-CradiyVim = {
+local M
+M = {
 	icons = {
 		misc = {
 			dots = "󰇘",
@@ -118,7 +119,7 @@ CradiyVim = {
 	end,
 	---@param name string
 	opts = function(name)
-		local plugin = CradiyVim.get_plugin(name)
+		local plugin = M.get_plugin(name)
 		if not plugin then
 			return {}
 		end
@@ -126,3 +127,5 @@ CradiyVim = {
 		return Plugin.values(plugin, "opts", false)
 	end,
 }
+
+return M
