@@ -511,7 +511,7 @@ return {
 				Snacks.gitbrowse()
 			end,
 			desc = "Git Browse",
-			mode = { "n", "v" },
+			mode = { "n", "x" },
 		},
 		{
 			"<leader>un",

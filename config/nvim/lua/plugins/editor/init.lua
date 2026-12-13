@@ -29,9 +29,14 @@ return {
 		"windwp/nvim-autopairs",
 		event = "InsertEnter",
 		config = function()
-			require("nvim-autopairs").setup({
+			local npairs = require("nvim-autopairs")
+			local cond = require("nvim-autopairs.conds")
+
+			npairs.setup({
 				check_ts = false, -- 不依赖 Treesitter 状态，任何时候都稳定补全括号
-				disable_filetype = { "TelescopePrompt", "vim" },
+				enable_afterquote = false, -- 禁止在引号前输入括号时把右括号包到字符串末尾（如 res["Buzz"]）
+				ignored_next_char = [=[[%w%%%.%`%$]]=], -- 允许在引号或 `[` 前就地配对 `[]` / `()`
+				disable_filetype = { "TelescopePrompt", "spectre_panel", "snacks_picker_input", "vim" },
 				fast_wrap = {
 					chars = { "{", "[", "(", '"', "'" },
 					pattern = string.gsub([[ [%'%"%)%>%]%)%}%,] ]], "%s+", ""),
@@ -42,6 +47,13 @@ return {
 					highlight_grey = "Comment",
 				},
 			})
+
+			-- 引号紧贴已有引号前时仍不重复自动成对
+			for _, q in ipairs({ '"', "'" }) do
+				for _, rule in ipairs(npairs.get_rules(q)) do
+					rule:with_pair(cond.not_after_regex([=[["']]=]))
+				end
+			end
 		end,
 	},
 	{

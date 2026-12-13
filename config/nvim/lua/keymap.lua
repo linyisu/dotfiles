@@ -36,8 +36,9 @@ map("n", "<C-Down>", "<cmd>resize -2<cr>", { desc = "Decrease Window Height" })
 map("n", "<C-Left>", "<cmd>vertical resize +2<cr>", { desc = "Increase Window Width" })
 map("n", "<C-Right>", "<cmd>vertical resize -2<cr>", { desc = "Decrease Window Width" })
 
-map("v", "<", "<gv", opts)
-map("v", ">", ">gv", opts)
+-- 使用 "x"（仅 Visual）而非 "v"（Visual + Select），避免补全占位符选中时输入 `<` / `>` 被拦截
+map("x", "<", "<gv", opts)
+map("x", ">", ">gv", opts)
 
 map("n", "<leader>l", "<cmd>Lazy<cr>", { desc = "Lazy" })
 

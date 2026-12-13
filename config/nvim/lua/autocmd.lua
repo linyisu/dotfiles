@@ -2,6 +2,26 @@ local function augroup(name)
 	return vim.api.nvim_create_augroup("lazyvim_" .. name, { clear = true })
 end
 
+-- 各语言内置 indent/ftplugin 脚本会在 FileType 时：
+-- 1) 向 indentkeys/cinkeys 重新附加 `:` / `<:>`（导致输入冒号自动左移缩进）
+-- 2) 用 `noremap <buffer>` 定义 `[[` / `[]` / `]]` / `][` 等跳转（意外污染 Select 模式 `s`，
+--    导致补全函数选中参数占位符如 `make(t Type, ...)` 时无法直接输入 `[` 或 `]`）
+vim.api.nvim_create_autocmd("FileType", {
+	group = augroup("clean_indent_and_select_maps"),
+	callback = function(args)
+		vim.opt_local.indentkeys:remove({ ":", "<:>" })
+		vim.opt_local.cinkeys:remove({ ":", "<:>" })
+
+		for _, m in ipairs(vim.api.nvim_buf_get_keymap(args.buf, "s")) do
+			local lhs = m.lhs or ""
+			-- 保留 `<Tab>` / `<S-Tab>` / `<C-...>` / `<Plug>` 等特殊键，移除普通可打印字符前缀的 Select 映射
+			if lhs ~= "" and not lhs:match("^<") then
+				pcall(vim.keymap.del, "s", lhs, { buffer = args.buf })
+			end
+		end
+	end,
+})
+
 -- 默认在支持的 LSP 上开启 inlay_hint（可通过 <leader>uh 手动开关）
 vim.api.nvim_create_autocmd("LspAttach", {
 	group = augroup("inlay_hint_default"),

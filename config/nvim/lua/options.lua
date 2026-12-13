@@ -35,3 +35,7 @@ vim.opt.incsearch = true -- search as characters are entered
 vim.opt.hlsearch = false -- do not highlight matches
 vim.opt.ignorecase = true -- ignore case in searches by default
 vim.opt.smartcase = true -- but make it case sensitive if an uppercase is entered
+
+-- 禁止输入冒号 `:` 时自动回退当前行缩进（如 switch case/default/label）
+vim.opt.indentkeys:remove({ ":", "<:>" })
+vim.opt.cinkeys:remove({ ":", "<:>" })
