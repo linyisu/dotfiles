@@ -29,4 +29,21 @@ return {
 			})
 		end,
 	},
+	{
+		"nvim-treesitter/nvim-treesitter-context",
+		event = { "BufReadPost", "BufNewFile" },
+		opts = {
+			mode = "cursor",
+			max_lines = 3,
+		},
+		keys = {
+			{
+				"<leader>ut",
+				function()
+					require("treesitter-context").toggle()
+				end,
+				desc = "顶部函数上下文",
+			},
+		},
+	},
 }

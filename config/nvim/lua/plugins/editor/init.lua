@@ -1,6 +1,4 @@
 return {
-
-	-- require("plugins.editor.neo-tree"),
 	require("plugins.editor.yazi"),
 	-- require("plugins.editor.ai"),
 	require("plugins.editor.comments"),
@@ -11,19 +9,30 @@ return {
 	require("plugins.editor.markdown"),
 	require("plugins.editor.git"),
 	require("plugins.editor.move"),
+	require("plugins.editor.multicursor"),
 	require("plugins.editor.search"),
 	{
 		"windwp/nvim-ts-autotag",
-		config = function()
-			require("nvim-ts-autotag").setup({
-				opts = {
-					-- Defaults
-					enable_close = true, -- Auto close tags
-					enable_rename = true, -- Auto rename pairs of tags
-					enable_close_on_slash = true, -- Auto close on trailing </
-				},
-			})
-		end,
+		ft = {
+			"html",
+			"xml",
+			"javascript",
+			"typescript",
+			"javascriptreact",
+			"typescriptreact",
+			"svelte",
+			"vue",
+			"astro",
+			"php",
+			"markdown",
+		},
+		opts = {
+			opts = {
+				enable_close = true,
+				enable_rename = true,
+				enable_close_on_slash = true,
+			},
+		},
 	},
 	{
 		"windwp/nvim-autopairs",
@@ -74,5 +83,51 @@ return {
 	{
 		"HiPhish/rainbow-delimiters.nvim",
 		event = { "BufReadPost", "BufNewFile" },
+	},
+	{
+		"nvim-mini/mini.ai",
+		event = "VeryLazy",
+		opts = { n_lines = 500 },
+	},
+	{
+		"nvim-mini/mini.hipatterns",
+		event = { "BufReadPost", "BufNewFile" },
+		config = function()
+			local hipatterns = require("mini.hipatterns")
+			hipatterns.setup({
+				highlighters = {
+					hex_color = hipatterns.gen_highlighter.hex_color(),
+				},
+			})
+		end,
+	},
+	{
+		"folke/todo-comments.nvim",
+		event = { "BufReadPost", "BufNewFile" },
+		dependencies = { "nvim-lua/plenary.nvim" },
+		opts = { signs = true },
+		keys = {
+			{
+				"]t",
+				function()
+					require("todo-comments").jump_next()
+				end,
+				desc = "下一个 TODO 注释",
+			},
+			{
+				"[t",
+				function()
+					require("todo-comments").jump_prev()
+				end,
+				desc = "上一个 TODO 注释",
+			},
+			{
+				"<leader>st",
+				function()
+					Snacks.picker.pick(require("todo-comments.snacks").source)
+				end,
+				desc = "搜索 TODO 注释",
+			},
+		},
 	},
 }

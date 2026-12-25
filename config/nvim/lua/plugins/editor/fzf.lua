@@ -56,29 +56,6 @@ return {
 					ueberzug_scaler = "fit_contain",
 				},
 			},
-			-- Custom LazyVim option to configure vim.ui.select
-			ui_select = function(fzf_opts, items)
-				return vim.tbl_deep_extend("force", fzf_opts, {
-					prompt = " ",
-					winopts = {
-						title = " " .. vim.trim((fzf_opts.prompt or "Select"):gsub("%s*:%s*$", "")) .. " ",
-						title_pos = "center",
-					},
-				}, fzf_opts.kind == "codeaction" and {
-					winopts = {
-						layout = "vertical",
-						-- height is number of items minus 15 lines for the preview, with a max of 80% screen height
-						height = math.floor(math.min(vim.o.lines * 0.8 - 16, #items + 2) + 0.5) + 16,
-						width = 0.5,
-					},
-				} or {
-					winopts = {
-						width = 0.5,
-						-- height is number of items, with a max of 80% screen height
-						height = math.floor(math.min(vim.o.lines * 0.8, #items + 2) + 0.5),
-					},
-				})
-			end,
 			winopts = {
 				width = 0.8,
 				height = 0.8,
@@ -125,16 +102,6 @@ return {
 			},
 		}
 	end,
-	init = function()
-		Cfg.on_very_lazy(function()
-			vim.ui.select = function(...)
-				require("lazy").load({ plugins = { "fzf-lua" } })
-				local opts = Cfg.opts("fzf-lua") or {}
-				require("fzf-lua").register_ui_select(opts.ui_select or nil)
-				return vim.ui.select(...)
-			end
-		end)
-	end,
 	config = function(_, opts)
 		if opts[1] == "default-title" then
 			-- use the same prompt for all pickers for profile `default-title` and
@@ -156,18 +123,5 @@ return {
 	keys = {
 		{ "<c-j>", "<c-j>", ft = "fzf", mode = "t", nowait = true },
 		{ "<c-k>", "<c-k>", ft = "fzf", mode = "t", nowait = true },
-		-- 以下键位统一交由 snacks.picker 处理，避免与 fzf-lua 冲突
-		-- {
-		-- 	"<leader>,",
-		-- 	"<cmd>FzfLua buffers sort_mru=true sort_lastused=true<cr>",
-		-- 	desc = "Switch Buffer",
-		-- },
-		-- { "<leader>fb", "<cmd>FzfLua buffers sort_mru=true sort_lastused=true<cr>", desc = "Buffers" },
-		-- { "<leader>ff", "<cmd>FzfLua files<cr>", desc = "Find Files" },
-		-- { "<leader>/", "<cmd>FzfLua live_grep<cr>", desc = "Live Grep" },
-		-- { "<leader>fg", "<cmd>FzfLua git_files<cr>", desc = "Find Files (git-files)" },
-		-- { "<leader>fr", "<cmd>FzfLua oldfiles<cr>", desc = "Recent" },
-		{ "<leader>gc", "<cmd>FzfLua git_commits<CR>", desc = "Commits" },
-		-- { "<leader>gs", "<cmd>FzfLua git_status<CR>", desc = "Status" },
 	},
 }

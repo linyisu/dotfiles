@@ -3,14 +3,32 @@ return {
 		"linyisu/jj-bond.nvim",
 		cmd = "JJBond",
 		keys = {
-			{ "<leader>jb", "<cmd>JJBond<cr>", desc = "Open jj-bond" },
+			{ "<leader>jb", "<cmd>JJBond<cr>", desc = "打开 jj-bond" },
 		},
 		opts = {},
 	},
 	{
-		"sindrets/diffview.nvim",
-		event = "VeryLazy",
-		config = true,
+		-- VS Code 风格双层（行级 + 字符级）代码审查工具，支持 Git 与 Jujutsu
+		"esmuellert/codediff.nvim",
+		dependencies = { "MunifTanjim/nui.nvim" },
+		cmd = "CodeDiff",
+		keys = {
+			{ "<leader>ga", "<cmd>CodeDiff<cr>", desc = "差异审查 (CodeDiff)" },
+			{ "<leader>gh", "<cmd>CodeDiff history<cr>", desc = "提交差异历史 (CodeDiff)" },
+		},
+		opts = {
+			explorer = {
+				width = 32,
+				view_mode = "tree",
+				auto_open_on_cursor = true,
+			},
+			keymaps = {
+				view = {
+					next_file = "<Tab>",
+					prev_file = "<S-Tab>",
+				},
+			},
+		},
 	},
 	{
 		"lewis6991/gitsigns.nvim",
