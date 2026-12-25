@@ -52,22 +52,26 @@ local picker_sources = {
 			},
 		},
 		actions = {
-			-- l 只展开/折叠目录，不误开文件（打开文件用回车）
-			open_dir_only = function(picker, item)
-				item = item or picker:current()
-				if item and item.dir then
-					picker:action("confirm")
-				end
+			jump_left = function()
+				vim.cmd("wincmd h")
 			end,
 			jump_right = function()
 				vim.cmd("wincmd l")
 			end,
 		},
 		win = {
+			input = {
+				keys = {
+					["<C-h>"] = { "jump_left", mode = { "n", "i" }, nowait = true },
+					["<C-l>"] = { "jump_right", mode = { "n", "i" }, nowait = true },
+				},
+			},
 			list = {
 				keys = {
-					["l"] = "open_dir_only",
-					["<C-l>"] = "jump_right",
+					["h"] = "confirm",
+					["l"] = "confirm",
+					["<C-h>"] = { "jump_left", mode = { "n", "i" }, nowait = true },
+					["<C-l>"] = { "jump_right", mode = { "n", "i" }, nowait = true },
 				},
 			},
 		},
