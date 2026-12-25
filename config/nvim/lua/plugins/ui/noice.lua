@@ -24,7 +24,9 @@ return {
 		},
 		views = {
 			mini = {
+				timeout = 1200,
 				position = { row = -2, col = "100%" },
+				size = { width = "auto", height = "auto", max_height = 2 },
 				border = { style = "rounded", padding = { 0, 1 } },
 				win_options = {
 					winblend = 0,
