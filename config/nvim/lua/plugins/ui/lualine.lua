@@ -1,37 +1,133 @@
 return {
 	"nvim-lualine/lualine.nvim",
 	dependencies = { "nvim-tree/nvim-web-devicons" },
-	opts = {
-		sections = {
-			lualine_a = { "mode" },
-			lualine_b = { "branch", "diff", "diagnostics" },
+	opts = function()
+		local c = {
+			bg = "NONE",
+			pill = "#24283b",
+			text = "#c0caf5",
+			muted = "#737aa2",
+			dark = "#16161e",
+			blue = "#7aa2f7",
+			green = "#9ece6a",
+			magenta = "#bb9af7",
+			orange = "#ff9e64",
+			yellow = "#e0af68",
+			teal = "#1abc9c",
+			red = "#f7768e",
+		}
 
-			lualine_c = {
-				function()
-					local mode_short = vim.api.nvim_get_mode().mode -- 获取当前模式的短名称 (e.g., 'n', 'i', 'v')
-
-					if mode_short == "t" then
-						return vim.fn.expand("%:t")
-					else
-						return vim.fn.expand("%:~:.")
-						-- 其他模式下显示文件类型
-					end
-				end,
+		local pill_theme = {
+			normal = {
+				a = { fg = c.dark, bg = c.blue, gui = "bold" },
+				b = { fg = c.text, bg = c.pill },
+				c = { fg = c.muted, bg = c.bg },
 			},
-			-- lualine_c = {
-			-- 	"%{expand('%:~:.')}",
-			-- },
-			lualine_x = {
-				"filetype",
+			insert = {
+				a = { fg = c.dark, bg = c.green, gui = "bold" },
+				b = { fg = c.text, bg = c.pill },
+				c = { fg = c.muted, bg = c.bg },
 			},
+			visual = {
+				a = { fg = c.dark, bg = c.magenta, gui = "bold" },
+				b = { fg = c.text, bg = c.pill },
+				c = { fg = c.muted, bg = c.bg },
+			},
+			replace = {
+				a = { fg = c.dark, bg = c.orange, gui = "bold" },
+				b = { fg = c.text, bg = c.pill },
+				c = { fg = c.muted, bg = c.bg },
+			},
+			command = {
+				a = { fg = c.dark, bg = c.yellow, gui = "bold" },
+				b = { fg = c.text, bg = c.pill },
+				c = { fg = c.muted, bg = c.bg },
+			},
+			terminal = {
+				a = { fg = c.dark, bg = c.teal, gui = "bold" },
+				b = { fg = c.text, bg = c.pill },
+				c = { fg = c.muted, bg = c.bg },
+			},
+			inactive = {
+				a = { fg = c.muted, bg = c.bg },
+				b = { fg = c.muted, bg = c.bg },
+				c = { fg = c.muted, bg = c.bg },
+			},
+		}
 
-			lualine_y = { "progress" },
-			lualine_z = { "location" },
-		},
-		options = {
-			theme = "tokyonight",
-		},
-	},
-
-	extensions = { "neo-tree", "lazy", "fzf", "terminal" },
+		return {
+			options = {
+				theme = pill_theme,
+				globalstatus = true,
+				component_separators = { left = "", right = "" },
+				section_separators = { left = "", right = "" },
+				disabled_filetypes = { statusline = { "snacks_dashboard" } },
+			},
+			sections = {
+				lualine_a = {
+					{ "mode", separator = { left = "", right = "" }, padding = { left = 1, right = 1 } },
+				},
+				lualine_b = {
+					{
+						function()
+							return require("utils.code_context").get()
+						end,
+						cond = function()
+							return require("utils.code_context").get() ~= ""
+						end,
+						separator = { left = "", right = "" },
+					},
+					{
+						"diagnostics",
+						symbols = { error = " ", warn = " ", info = " ", hint = "󰌵 " },
+						separator = { left = "", right = "" },
+					},
+				},
+				lualine_c = {
+					{
+						function()
+							if vim.api.nvim_get_mode().mode == "t" then
+								return " " .. vim.fn.expand("%:t")
+							end
+							local path = vim.fn.expand("%:~:.")
+							return path ~= "" and path or ""
+						end,
+						color = { fg = c.text, bg = "NONE" },
+					},
+				},
+				lualine_x = {
+					{
+						"diff",
+						symbols = { added = "+", modified = "~", removed = "-" },
+						color = { bg = "NONE" },
+					},
+				},
+				lualine_y = {
+					{
+						"filetype",
+						icon_only = false,
+						fmt = function(ft)
+							if ft == "snacks_picker_list" or ft == "snacks_picker_input" then
+								return "Picker"
+							elseif ft == "snacks_terminal" then
+								return "Terminal"
+							end
+							return ft
+						end,
+						separator = { left = "", right = "" },
+					},
+				},
+				lualine_z = {
+					{
+						function()
+							return string.format("%d:%d · %s", vim.fn.line("."), vim.fn.col("."), vim.trim(vim.fn.printf("%3d%%%%", math.floor(vim.fn.line(".") * 100 / math.max(1, vim.fn.line("$"))))))
+						end,
+						separator = { left = "", right = "" },
+						padding = { left = 1, right = 1 },
+					},
+				},
+			},
+			extensions = { "lazy", "fzf", "toggleterm", "trouble", "quickfix" },
+		}
+	end,
 }

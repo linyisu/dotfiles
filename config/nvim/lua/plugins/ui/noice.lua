@@ -3,12 +3,13 @@ return {
 	"folke/noice.nvim",
 	event = "VeryLazy",
 	opts = {
+		notify = { enabled = false }, -- 交由 snacks.notifier 统一处理并记录历史，避免抢占导致 <leader>n 查不到通知
+		messages = {
+			view = "mini",
+			view_search = "virtualtext",
+		},
 		lsp = {
-			-- override = {
-			-- 	["vim.lsp.util.convert_input_to_markdown_lines"] = false,
-			-- 	["vim.lsp.util.stylize_markdown"] = false,
-			-- 	["vim.lsp.buf.hover"] = true,
-			-- },
+			progress = { enabled = true },
 			hover = {
 				enabled = true,
 				silent = true,
@@ -19,6 +20,19 @@ return {
 			},
 			signature = {
 				enabled = false, -- 改由 blink.cmp 提供更轻量的签名提示，避免 noice 解析长文档卡顿
+			},
+		},
+		views = {
+			mini = {
+				position = { row = -2, col = "100%" },
+				border = { style = "rounded", padding = { 0, 1 } },
+				win_options = {
+					winblend = 0,
+					winhighlight = {
+						Normal = "NoiceMini",
+						FloatBorder = "NoiceMiniBorder",
+					},
+				},
 			},
 		},
 		routes = {
@@ -72,38 +86,38 @@ return {
     -- stylua: ignore
     keys = {
         {
-            "<leader>sn", "", desc = "+noice"
+            "<leader>sn", "", desc = "+消息记录"
         },
         {
             "<S-Enter>",
             function() require("noice").redirect(vim.fn.getcmdline()) end,
             mode = "c",
-            desc = "Redirect Cmdline"
+            desc = "重定向命令行输出"
         },
         {
             "<leader>snl",
             function() require("noice").cmd("last") end,
-            desc = "Noice Last Message"
+            desc = "最近一条消息"
         },
         {
             "<leader>snh",
             function() require("noice").cmd("history") end,
-            desc = "Noice History"
+            desc = "消息历史"
         },
         {
             "<leader>sna",
             function() require("noice").cmd("all") end,
-            desc = "Noice All"
+            desc = "全部消息"
         },
         {
             "<leader>snd",
             function() require("noice").cmd("dismiss") end,
-            desc = "Dismiss All"
+            desc = "关闭全部弹窗"
         },
         {
             "<leader>snt",
             function() require("noice").cmd("pick") end,
-            desc = "Noice Picker (Telescope/FzfLua)"
+            desc = "搜索消息记录"
         },
         {
             "<c-f>",
@@ -123,6 +137,66 @@ return {
         },
     },
 	config = function(_, opts)
+		-- 清洗 LSP Hover（特别是 rust-analyzer）里的隐藏 doctest `#` 行、`<br/>` 与 Markdown 徽章噪音
+		local function sanitize_lsp_markdown(text)
+			if type(text) ~= "string" or text == "" then
+				return text
+			end
+			local lines = vim.split(text:gsub("\r", ""), "\n", { plain = true })
+			local is_rust_hover = false
+			for _, raw in ipairs(lines) do
+				if raw:find("^%s*```%s*rust") then
+					is_rust_hover = true
+					break
+				end
+			end
+			local out = {}
+			local in_code = false
+			local in_rust_doctest = false
+			for _, line in ipairs(lines) do
+				local fence = line:match("^%s*```(.*)$")
+				if fence then
+					if not in_code then
+						in_code = true
+						local lang = vim.trim(fence)
+						if lang == "" and is_rust_hover then
+							line = "```rust"
+							in_rust_doctest = true
+						else
+							in_rust_doctest = lang == "rust" or lang == "rust,no_run" or lang == "rust,ignore"
+						end
+					else
+						in_code = false
+						in_rust_doctest = false
+					end
+					out[#out + 1] = line
+				elseif in_code then
+					if not (in_rust_doctest and (line:match("^%s*#%s") or line:match("^%s*#$"))) then
+						out[#out + 1] = line
+					end
+				elseif not line:find("^%s*%[[^%]]+%]:%s*https?://%S+%s*$") then
+					local cleaned = line
+					cleaned = cleaned:gsub("<[bB][rR]%s*/?>", "")
+					cleaned = cleaned:gsub("%[!%[([^%]]+)%]%b()%]%b()", "`%1`")
+					cleaned = cleaned:gsub("%[!%[([^%]]+)%]%]%b()", "`%1`")
+					cleaned = cleaned:gsub("!%[([^%]]*)%]%b()", "%1")
+					cleaned = cleaned:gsub("%[([^%]]+)%]%b()", "%1")
+					cleaned = cleaned:gsub("%[([^%]]+)%]%[[^%]]*%]", "%1")
+					out[#out + 1] = cleaned
+				end
+			end
+			return table.concat(out, "\n")
+		end
+
+		local ok_md, md = pcall(require, "noice.text.markdown")
+		if ok_md and not md._editor_sanitized then
+			local orig_parse = md.parse
+			md.parse = function(text, parse_opts)
+				return orig_parse(sanitize_lsp_markdown(text), parse_opts)
+			end
+			md._editor_sanitized = true
+		end
+
 		-- HACK: noice shows messages from before it was enabled,
 		-- but this is not ideal when Lazy is installing plugins,
 		-- so clear the messages in this case.
