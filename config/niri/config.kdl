@@ -322,13 +322,15 @@ recent-windows {
     }
 }
 
-// Include Noctalia & layout/display files
-include "dms/layout.kdl"
-include "dms/alttab.kdl"
+// Include Noctalia & layout/display files (DMS files optional so machines without DMS still work)
+include optional=true "dms/layout.kdl"
+include optional=true "dms/alttab.kdl"
+include optional=true "dms/colors.kdl"
+include optional=true "dms/windowrules.kdl"
 include "noctalia-binds.kdl"
 include optional=true "dms/outputs.kdl"
 include optional=true "dms/cursor.kdl"
-include "dms/recent-windows.kdl"
+include optional=true "dms/recent-windows.kdl"
 
 // Machine-specific overrides (monitor outputs, GPU render-drm-device, input tweaks, etc.)
 include optional=true "local.kdl"

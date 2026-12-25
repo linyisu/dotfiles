@@ -4,6 +4,7 @@ set -euo pipefail
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BACKUP_DIR="$HOME/.dotfiles-backup-$(date +%Y%m%d-%H%M%S)"
 BACKUP_CREATED=0
+BACKED_UP_FILES=()
 
 INSTALL_PACKAGES=1
 INSTALL_FONTS=1
@@ -12,6 +13,7 @@ SYNC_YAZI=1
 SYNC_IME=1
 ADOPT_LOCAL=1
 SKIP_EXISTING=0
+OVERWRITE_GUI=0
 DRY_RUN=0
 
 usage() {
@@ -27,6 +29,7 @@ Options:
   --no-ime-sync      Skip Rime schema deploy and fcitx5 hot reload
   --no-adopt-local   Do not migrate existing machine configs into *.local overrides
   --skip-existing    Keep existing non-dotfile configs untouched (only fill missing ones)
+  --overwrite-gui    Also replace existing local GUI-managed configs (Noctalia, Zed, DMS, Fcitx5 profile)
   --dry-run          Print actions without modifying the system
   -h, --help         Show this help message
 EOF
@@ -48,6 +51,7 @@ while [[ $# -gt 0 ]]; do
     --no-ime-sync) SYNC_IME=0 ;;
     --no-adopt-local) ADOPT_LOCAL=0 ;;
     --skip-existing) SKIP_EXISTING=1 ;;
+    --overwrite-gui) OVERWRITE_GUI=1 ;;
     --dry-run) DRY_RUN=1 ;;
     -h|--help)
       usage
@@ -88,6 +92,7 @@ backup_path() {
     info "Backing up replaced files to $BACKUP_DIR"
     BACKUP_CREATED=1
   fi
+  BACKED_UP_FILES+=("$rel")
   run mkdir -p "$(dirname "$backup_target")"
   run mv "$dst" "$backup_target"
 }
@@ -121,12 +126,72 @@ ensure_real_dir() {
   run mkdir -p "$dir"
 }
 
-unlink_if_dotfiles_link() {
+# Detach a runtime/machine-generated file that was previously symlinked into $DOTFILES_DIR
+# by materializing a local copy instead of deleting it.
+detach_dotfiles_link() {
   local dst="$1"
   if [[ -L "$dst" ]] && is_inside_dotfiles "$dst"; then
+    local resolved
+    resolved="$(readlink -f "$dst" 2>/dev/null || true)"
     run rm "$dst"
-    info "Unlinked machine-local path from repo: $dst"
+    if [[ -n "$resolved" && -f "$resolved" ]]; then
+      run cp "$resolved" "$dst"
+      info "Materialized local copy from repo symlink: $dst"
+    else
+      info "Unlinked broken machine-local symlink: $dst"
+    fi
   fi
+}
+
+# For GUI-managed / per-machine configs (Noctalia, Zed, DMS, Fcitx5 profile):
+# - If already symlinked into $DOTFILES_DIR, keep the link (primary machine stays synced).
+# - If missing, seed a real local copy so GUI apps can save without breaking symlinks.
+# - If a real local file already exists, keep it untouched unless --overwrite-gui is passed.
+seed_or_keep_gui_config() {
+  local src="$1"
+  local dst="$2"
+
+  if [[ ! -e "$src" ]]; then
+    warn "Source missing, skipping: $src"
+    return 0
+  fi
+
+  local parent
+  parent="$(dirname "$dst")"
+  ensure_real_dir "$parent"
+
+  if [[ -L "$dst" ]] && is_inside_dotfiles "$dst"; then
+    ok "Already linked (GUI config): $dst"
+    return 0
+  fi
+
+  if [[ $OVERWRITE_GUI -eq 1 ]]; then
+    backup_and_link "$src" "$dst"
+    return 0
+  fi
+
+  if [[ -e "$dst" || -L "$dst" ]]; then
+    ok "Kept existing local GUI config: $dst"
+    return 0
+  fi
+
+  run cp "$src" "$dst"
+  ok "Seeded initial GUI config: $dst"
+}
+
+# Remove broken symlinks inside $1 that point into $DOTFILES_DIR (e.g. after renaming/deleting
+# a tracked Neovim plugin file), while never touching real local files.
+prune_broken_dotfiles_links() {
+  local dir="$1"
+  [[ -d "$dir" ]] || return 0
+  local link target
+  while IFS= read -r -d '' link; do
+    target="$(readlink "$link" 2>/dev/null || true)"
+    if [[ "$target" == "$DOTFILES_DIR"/* && ! -e "$link" ]]; then
+      run rm "$link"
+      info "Pruned stale dotfiles symlink: $link"
+    fi
+  done < <(find "$dir" -type l -print0 2>/dev/null)
 }
 
 backup_and_link() {
@@ -178,6 +243,9 @@ link_dir_files() {
   for item in "$src_dir"/*; do
     [[ -e "$item" ]] || continue
     base="$(basename "$item")"
+    case "$base" in
+      local|local.*|*.local|nvim-pack-lock.json) continue ;;
+    esac
     if [[ -d "$item" ]]; then
       link_dir_files "$item" "$dst_dir/$base"
     else
@@ -191,13 +259,13 @@ link_dir_files() {
 adopt_existing_configs() {
   [[ $ADOPT_LOCAL -eq 1 && $SKIP_EXISTING -eq 0 ]] || return 0
 
-  # 1. Niri: extract active `output "..." { ... }` blocks and `render-drm-device` into local.kdl
+  # 1. Niri: extract active `output "..." { ... }`, `render-drm-device`, and extra `spawn-at-startup` into local.kdl
   local niri_cfg="$HOME/.config/niri/config.kdl"
   local niri_local="$HOME/.config/niri/local.kdl"
   if [[ -f "$niri_cfg" && ! -L "$niri_cfg" ]] && ! is_inside_dotfiles "$niri_cfg" && [[ ! -e "$niri_local" ]]; then
     local extracted
     extracted="$(awk '
-      BEGIN { in_out = 0; depth = 0; out_buf = ""; drm_buf = "" }
+      BEGIN { in_out = 0; depth = 0; out_buf = ""; drm_buf = ""; spawn_buf = "" }
       !in_out && /^[[:space:]]*output[[:space:]]+"/ {
         in_out = 1
         depth = 0
@@ -220,14 +288,18 @@ adopt_existing_configs() {
       /^[[:space:]]*render-drm-device[[:space:]]+"/ {
         drm_buf = drm_buf "    " $0 "\n"
       }
+      /^[[:space:]]*spawn-at-startup[[:space:]]+/ && $0 !~ /"noctalia"/ {
+        spawn_buf = spawn_buf $0 "\n"
+      }
       END {
         if (out_buf != "") printf "%s", out_buf
+        if (spawn_buf != "") printf "%s\n", spawn_buf
         if (drm_buf != "") printf "debug {\n%s}\n", drm_buf
       }
     ' "$niri_cfg")"
     if [[ -n "$extracted" ]]; then
       if [[ $DRY_RUN -eq 1 ]]; then
-        printf '[dry-run] preserve monitor/GPU settings -> %s\n' "$niri_local"
+        printf '[dry-run] preserve monitor/GPU/startup settings -> %s\n' "$niri_local"
       else
         mkdir -p "$(dirname "$niri_local")"
         {
@@ -235,7 +307,7 @@ adopt_existing_configs() {
           printf '%s\n' "$extracted"
         } > "$niri_local"
       fi
-      ok "Preserved machine monitor/GPU rules -> $niri_local"
+      ok "Preserved machine monitor/GPU/startup rules -> $niri_local"
     fi
   fi
 
@@ -516,8 +588,31 @@ link_configs() {
 
   info "Linking ~/.config files (per-file so local overrides & sibling files survive)..."
   link_dir_files "$DOTFILES_DIR/config/ghostty" "$HOME/.config/ghostty"
-  backup_and_link "$DOTFILES_DIR/config/nvim" "$HOME/.config/nvim"
-  link_dir_files "$DOTFILES_DIR/config/zed" "$HOME/.config/zed"
+
+  # Neovim: per-file symlinks so ~/.config/nvim/lua/local.lua & local extras stay local
+  local rescued_nvim_local=""
+  if [[ -L "$HOME/.config/nvim" ]] && is_inside_dotfiles "$HOME/.config/nvim" && [[ -f "$DOTFILES_DIR/config/nvim/lua/local.lua" ]]; then
+    rescued_nvim_local="$(mktemp)"
+    cp "$DOTFILES_DIR/config/nvim/lua/local.lua" "$rescued_nvim_local"
+  fi
+  link_dir_files "$DOTFILES_DIR/config/nvim" "$HOME/.config/nvim"
+  prune_broken_dotfiles_links "$HOME/.config/nvim"
+  if [[ -n "$rescued_nvim_local" ]]; then
+    if [[ $DRY_RUN -eq 1 ]]; then
+      printf '[dry-run] preserve ~/.config/nvim/lua/local.lua\n'
+    elif [[ ! -e "$HOME/.config/nvim/lua/local.lua" ]]; then
+      mkdir -p "$HOME/.config/nvim/lua"
+      mv "$rescued_nvim_local" "$HOME/.config/nvim/lua/local.lua"
+      ok "Preserved local Neovim override: ~/.config/nvim/lua/local.lua"
+    else
+      rm -f "$rescued_nvim_local"
+    fi
+  fi
+
+  # Zed: GUI rewrites settings.json atomically — seed if missing, keep local edits intact
+  seed_or_keep_gui_config "$DOTFILES_DIR/config/zed/settings.json" "$HOME/.config/zed/settings.json"
+  link_dir_files "$DOTFILES_DIR/config/zed/themes" "$HOME/.config/zed/themes"
+
   link_dir_files "$DOTFILES_DIR/config/yazi" "$HOME/.config/yazi"
   link_dir_files "$DOTFILES_DIR/config/lsd" "$HOME/.config/lsd"
 
@@ -525,21 +620,23 @@ link_configs() {
   backup_and_link "$DOTFILES_DIR/config/fontconfig/fonts.conf" "$HOME/.config/fontconfig/conf.d/99-dotfiles-fonts.conf"
   backup_and_link "$DOTFILES_DIR/config/git/ignore" "$HOME/.config/git/ignore"
 
-  # Link shared niri files while keeping machine-specific outputs/cursor/colors/local.kdl local.
+  # Link shared niri files while keeping machine-specific outputs/cursor/colors/local.kdl & DMS auto-generated files safe.
   backup_and_link "$DOTFILES_DIR/config/niri/config.kdl" "$HOME/.config/niri/config.kdl"
   backup_and_link "$DOTFILES_DIR/config/niri/noctalia-binds.kdl" "$HOME/.config/niri/noctalia-binds.kdl"
   ensure_real_dir "$HOME/.config/niri/dms"
   local dms_shared
   for dms_shared in alttab.kdl binds.kdl binds-next.kdl layout.kdl recent-windows.kdl wpblur.kdl; do
-    backup_and_link "$DOTFILES_DIR/config/niri/dms/$dms_shared" "$HOME/.config/niri/dms/$dms_shared"
+    seed_or_keep_gui_config "$DOTFILES_DIR/config/niri/dms/$dms_shared" "$HOME/.config/niri/dms/$dms_shared"
   done
-  # Unlink older repo symlinks for machine/runtime-generated DMS files so local edits don't dirty repo
+  # Detach older repo symlinks for machine/runtime-generated DMS files by materializing local copies
   local dms_local
   for dms_local in outputs.kdl cursor.kdl colors.kdl windowrules.kdl; do
-    unlink_if_dotfiles_link "$HOME/.config/niri/dms/$dms_local"
+    detach_dotfiles_link "$HOME/.config/niri/dms/$dms_local"
   done
 
-  backup_and_link "$DOTFILES_DIR/config/noctalia/config.toml" "$HOME/.config/noctalia/config.toml"
+  # Noctalia: GUI rewrites config.toml — seed if missing, keep local machine setup intact
+  seed_or_keep_gui_config "$DOTFILES_DIR/config/noctalia/config.toml" "$HOME/.config/noctalia/config.toml"
+
   backup_and_link "$DOTFILES_DIR/config/jj/config.toml" "$HOME/.config/jj/config.toml"
   link_dir_files "$DOTFILES_DIR/config/jj-bond" "$HOME/.config/jj-bond"
   backup_and_link "$DOTFILES_DIR/config/xdg-terminals.list" "$HOME/.config/xdg-terminals.list"
@@ -554,9 +651,9 @@ link_configs() {
   link_dir_files "$DOTFILES_DIR/config/environment.d" "$HOME/.config/environment.d"
 
   # Input method: Fcitx5 configs, standalone Mint light/dark themes, and Rime Wanxiang patches
-  # (per-file symlinks so runtime caches like cached_layouts, build/, *.userdb/ stay local)
+  # (per-file symlinks so runtime caches stay local; profile kept if locally customized via GUI)
   backup_and_link "$DOTFILES_DIR/config/fcitx5/config" "$HOME/.config/fcitx5/config"
-  backup_and_link "$DOTFILES_DIR/config/fcitx5/profile" "$HOME/.config/fcitx5/profile"
+  seed_or_keep_gui_config "$DOTFILES_DIR/config/fcitx5/profile" "$HOME/.config/fcitx5/profile"
   link_dir_files "$DOTFILES_DIR/config/fcitx5/conf" "$HOME/.config/fcitx5/conf"
   link_dir_files "$DOTFILES_DIR/config/fcitx5/themes" "$HOME/.local/share/fcitx5/themes"
   link_dir_files "$DOTFILES_DIR/config/rime" "$HOME/.local/share/fcitx5/rime"
@@ -653,4 +750,11 @@ if [[ $SYNC_NVIM -eq 1 ]]; then
 fi
 
 echo
+if [[ ${#BACKED_UP_FILES[@]} -gt 0 ]]; then
+  warn "Replaced ${#BACKED_UP_FILES[@]} existing file(s) (backed up to $BACKUP_DIR):"
+  for rel in "${BACKED_UP_FILES[@]}"; do
+    printf '  - ~/%s\n' "$rel"
+  done
+  echo
+fi
 ok "Done! Open Ghostty or start a new shell to apply everything."

@@ -3,12 +3,11 @@
 set -gx EDITOR nvim
 fish_add_path -g "$HOME/.local/bin" "$HOME/.cargo/bin"
 
-# Non-interactive & interactive machine-local overrides (PATH, env vars, etc.)
-if test -f "$HOME/.config/fish/local.fish"
-    source "$HOME/.config/fish/local.fish"
-end
-
 if not status is-interactive
+    # Non-interactive machine-local overrides (PATH, env vars, etc.)
+    if test -f "$HOME/.config/fish/local.fish"
+        source "$HOME/.config/fish/local.fish"
+    end
     return
 end
 
@@ -51,3 +50,8 @@ if type -q direnv
 end
 
 fish_vi_key_bindings
+
+# Interactive machine-local overrides (sourced last so local aliases, prompt, keybindings & PATH win)
+if test -f "$HOME/.config/fish/local.fish"
+    source "$HOME/.config/fish/local.fish"
+end

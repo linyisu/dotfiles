@@ -29,6 +29,7 @@ cd ~/dotfiles
 ```bash
 ./install.sh --links-only      # 只更新软链接和 Nautilus 侧栏书签
 ./install.sh --skip-existing   # 只补齐缺失配置，绝不替换原电脑已有的文件
+./install.sh --overwrite-gui   # 强制用仓库配置覆盖 GUI 管理的配置（Noctalia/Zed/DMS/Fcitx5 profile）
 ./install.sh --no-adopt-local  # 不自动把原电脑已有配置迁移进 *.local（仍会备份）
 ./install.sh --no-packages     # 跳过 pacman 装包
 ./install.sh --no-fonts        # 跳过字体下载
@@ -44,7 +45,8 @@ cd ~/dotfiles
 - **Ghostty（字号/透明度/是否关 shader）**：`~/.config/ghostty/local`
 - **Fish / Bash（本机 PATH/环境变量）**：`~/.config/fish/local.fish`（或 `conf.d/*.fish`）、`~/.bashrc.local`、`~/.bash_profile.local`
 - **Git / Jujutsu（本机身份/代理/凭据）**：`~/.gitconfig.local`、`~/.config/jj/conf.d/99-local.toml`
-- **Neovim（本机私有配置）**：`~/.config/nvim/lua/local.lua`
+- **Neovim（本机私有配置）**：`~/.config/nvim/lua/local.lua`（`~/.config/nvim` 现已改为按单文件软链，本机 `local.lua` 与额外文件不再被整目录覆盖）
+- **GUI 自动改写的配置（Noctalia / Zed / DMS / Fcitx5 profile）**：新电脑缺失时会自动从仓库拷贝初版；若该电脑上已有本地文件（或通过 GUI 修改过），再次运行 `./install.sh` 会默认保留本地修改不再覆盖（需要强制重置时加 `--overwrite-gui`）。
 - **Nautilus 侧栏标签**：模板在 `config/gtk/bookmarks`（动态展开 `$HOME`），`install.sh` 会与本机已有书签去重合并写入 `~/.config/gtk-4.0/bookmarks` 并同步给 `gtk-3.0`。
 
 ## 几点备忘
