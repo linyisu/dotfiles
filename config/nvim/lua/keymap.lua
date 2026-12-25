@@ -1,48 +1,58 @@
-local map = vim.api.nvim_set_keymap
+local map = vim.keymap.set
+local silent = { silent = true }
 
-local opts = { noremap = true, silent = true }
+-- =============================================================================
+-- 基础按键
+-- =============================================================================
+map("t", "<C-]>", "<C-\\><C-n>", silent)
+map("n", "q", "<Nop>") -- 禁用宏录制，避免误触 q: / q/ / q?
+map({ "n", "t" }, "<C-z>", "<Nop>", silent)
+map("i", "<C-r>", "<Nop>", silent)
+map("n", "<leader>l", "<cmd>Lazy<cr>", { desc = "插件管理 (Lazy)" })
 
-map("t", "<C-]>", "<C-\\><C-n>", opts)
--- 禁用 q：宏录制暂时用不到，同时去掉误触 q: / q/ / q? 弹出的命令行窗口
-vim.keymap.set("n", "q", "<Nop>")
-map("n", "<C-z>", "", opts)
-map("t", "<C-z>", "", opts)
+-- Visual 模式连续缩进（使用 "x" 避免干扰 Select 模式补全占位符）
+map("x", "<", "<gv", silent)
+map("x", ">", ">gv", silent)
 
-vim.keymap.set("n", "<leader>+", "<C-w>+")
-vim.keymap.set("n", "<leader>>", "<C-w>>")
-vim.keymap.set("n", "<leader><", "<C-w><")
-map("n", "<C-+>", "<C-w>+", {})
-map("n", "<leader>ga", ":DiffviewOpen<CR>", { desc = "Open diff view" })
-map("n", "<leader>gF", ":DiffviewFileHistory<CR>", { desc = "Diff view file history" })
-map("n", "<C-h>", "<C-w>h", { noremap = true, silent = true })
-map("n", "<C-l>", "<C-w>l", { noremap = true, silent = true })
-map("n", "<C-j>", "<C-w>j", { noremap = true, silent = true })
-map("n", "<C-k>", "<C-w>k", { noremap = true, silent = true })
+-- =============================================================================
+-- 窗口焦点切换 & 智能方向缩放
+-- =============================================================================
+map("n", "<C-h>", "<C-w>h", silent)
+map("n", "<C-j>", "<C-w>j", silent)
+map("n", "<C-k>", "<C-w>k", silent)
+map("n", "<C-l>", "<C-w>l", silent)
 
-map("i", "<C-r>", "", { noremap = true, silent = true })
+-- 无论光标在左/右或上/下窗口，Ctrl+方向键始终按视觉方向推动分割线
+local function smart_resize(dir, step)
+	step = step or 2
+	if dir == "left" or dir == "right" then
+		local has_right = vim.fn.winnr() ~= vim.fn.winnr("l")
+		local grow = (dir == "right") == has_right
+		vim.cmd("vertical resize " .. (grow and "+" or "-") .. step)
+	else
+		local has_below = vim.fn.winnr() ~= vim.fn.winnr("j")
+		local grow = (dir == "down") == has_below
+		vim.cmd("resize " .. (grow and "+" or "-") .. step)
+	end
+end
 
-map("n", "<leader>cr", ":lua vim.lsp.buf.rename()<CR>", { desc = "Lsp rename" })
-map("n", "<leader>ca", ":FzfLua lsp_code_actions<CR>", { desc = "Code action" })
-map("n", "gl", ":lua vim.diagnostic.open_float({ border = 'rounded' })<CR>", { desc = "Line Diagnostics" })
+map("n", "<C-Up>", function() smart_resize("up", 2) end, { desc = "窗口边界上移" })
+map("n", "<C-Down>", function() smart_resize("down", 2) end, { desc = "窗口边界下移" })
+map("n", "<C-Left>", function() smart_resize("left", 2) end, { desc = "窗口边界左移" })
+map("n", "<C-Right>", function() smart_resize("right", 2) end, { desc = "窗口边界右移" })
 
--- map("n", "gr", ":FzfLua lsp_references<CR>", { desc = "References" })
--- map("n", "gD", ":FzfLua lsp_declarations<CR>", { desc = "Goto Declaration" })
--- map("n", "gd", ":FzfLua lsp_definitions<CR>", { desc = "Goto Definition" })
--- map("n", "gy", ":lua vim.lsp.buf.type_definition()<CR>", { desc = "Goto T[y]pe Definition" })
--- map("n", "gI", ":FzfLua lsp_implementations<CR>", { desc = "Goto Implementation" })
+-- =============================================================================
+-- LSP 与诊断
+-- =============================================================================
+map("n", "<leader>cr", vim.lsp.buf.rename, { desc = "LSP 重命名符号" })
+map("n", "<leader>ca", vim.lsp.buf.code_action, { desc = "代码操作 (Action)" })
+map("n", "gl", function()
+	vim.diagnostic.open_float({ border = "rounded" })
+end, { desc = "当前行诊断详情" })
 
-map("n", "<C-Up>", "<cmd>resize +2<cr>", { desc = "Increase Window Height" })
-map("n", "<C-Down>", "<cmd>resize -2<cr>", { desc = "Decrease Window Height" })
-map("n", "<C-Left>", "<cmd>vertical resize +2<cr>", { desc = "Increase Window Width" })
-map("n", "<C-Right>", "<cmd>vertical resize -2<cr>", { desc = "Decrease Window Width" })
-
--- 使用 "x"（仅 Visual）而非 "v"（Visual + Select），避免补全占位符选中时输入 `<` / `>` 被拦截
-map("x", "<", "<gv", opts)
-map("x", ">", ">gv", opts)
-
-map("n", "<leader>l", "<cmd>Lazy<cr>", { desc = "Lazy" })
-
--- 右侧分屏终端与非阻塞命令运行（打开交互式 Shell 并发送首条命令，跑完可继续在里面输入）
+-- =============================================================================
+-- 侧边终端 & 任务运行（:Run / :Bg / :! / <leader>tt / <leader>R）
+-- =============================================================================
 vim.api.nvim_create_user_command("Run", function(cmd_opts)
 	local term = Snacks.terminal.open(nil, {
 		win = { position = "right", width = 0.45 },
@@ -58,7 +68,6 @@ vim.api.nvim_create_user_command("Run", function(cmd_opts)
 	end
 end, { nargs = "+", complete = "shellcmd" })
 
--- 后台静默单次运行命令（不开分屏、不阻塞画面，结束后通过通知反馈结果）
 vim.api.nvim_create_user_command("Bg", function(cmd_opts)
 	local cmd = cmd_opts.args
 	Snacks.notify.info("Running in background: `" .. cmd .. "`", { title = "Bg" })
@@ -66,21 +75,21 @@ vim.api.nvim_create_user_command("Bg", function(cmd_opts)
 		vim.schedule(function()
 			local out = vim.trim((res.stdout or "") .. "\n" .. (res.stderr or ""))
 			if res.code == 0 then
-				local msg = out ~= "" and out or ("`" .. cmd .. "` finished (exit 0)")
-				Snacks.notify.info(msg, { title = "Bg Done" })
+				Snacks.notify.info(out ~= "" and out or ("`" .. cmd .. "` finished (exit 0)"), { title = "Bg Done" })
 			else
-				local msg = out ~= "" and out or ("`" .. cmd .. "` exited with code " .. res.code)
-				Snacks.notify.error(msg, { title = "Bg Failed (" .. res.code .. ")" })
+				Snacks.notify.error(
+					out ~= "" and out or ("`" .. cmd .. "` exited with code " .. res.code),
+					{ title = "Bg Failed (" .. res.code .. ")" }
+				)
 			end
 			vim.cmd.checktime()
 		end)
 	end)
 end, { nargs = "+", complete = "shellcmd" })
 
-vim.keymap.set("n", "<leader>!", ":Bg ", { desc = "Run command in background" })
--- 让 :! 自动转为 :Run 在右侧终端执行（不影响 :q! 或 :'<,'>! 等用法）
+-- 让 :! 自动转为 :Run 在右侧终端非阻塞执行（不影响 :q! 等命令）
 vim.cmd([[cnoreabbrev <expr> ! (getcmdtype() == ':' && getcmdline() == '!') ? 'Run' : '!']])
-vim.keymap.set("c", "<CR>", function()
+map("c", "<CR>", function()
 	if vim.fn.getcmdtype() == ":" then
 		local args = vim.fn.getcmdline():match("^!%s*(.+)$")
 		if args then
@@ -89,9 +98,29 @@ vim.keymap.set("c", "<CR>", function()
 	end
 	return "<CR>"
 end, { expr = true, desc = "Run :! in side terminal" })
-vim.keymap.set("n", "<leader>tt", function()
+
+map("n", "<leader>!", ":Bg ", { desc = "后台运行命令" })
+map("n", "<leader>tt", function()
 	Snacks.terminal.toggle(nil, {
 		win = { position = "right", width = 0.45 },
 		auto_insert = false,
 	})
-end, { desc = "Toggle right terminal" })
+end, { desc = "开关右侧终端" })
+map("n", "<leader>R", function() require("utils.runner").run() end, { desc = "运行项目/文件任务" })
+map("n", "<leader>rl", function() require("utils.runner").rerun() end, { desc = "重新运行上次任务" })
+
+-- =============================================================================
+-- 项目置顶文件（Pins）与会话管理（Session）
+-- =============================================================================
+map("n", "<leader>pa", function() require("utils.pins").toggle() end, { desc = "置顶/取消当前文件" })
+map("n", "<leader>pp", function() require("utils.pins").select() end, { desc = "选择置顶文件" })
+map("n", "<leader>pc", function() require("utils.pins").clear() end, { desc = "清空项目置顶" })
+for i = 1, 5 do
+	map("n", "<leader>" .. i, function()
+		require("utils.pins").jump(i)
+	end, { desc = "跳到置顶文件 " .. i })
+end
+
+map("n", "<leader>qs", function() require("utils.session").restore() end, { desc = "恢复项目会话" })
+map("n", "<leader>qS", function() require("utils.session").select() end, { desc = "选择历史会话" })
+map("n", "<leader>qd", function() require("utils.session").disable() end, { desc = "退出时不保存会话" })

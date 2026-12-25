@@ -12,3 +12,6 @@ home/*.local
 # Runtime-installed Yazi plugins/flavors if ever created inside repo
 config/yazi/plugins/
 config/yazi/flavors/
+
+# Stray vim.pack lockfile (we use lazy.nvim)
+config/nvim/nvim-pack-lock.json
