@@ -1,0 +1,18 @@
+patch:
+  __include: wanxiang_suggestion:/
+  menu/page_size: 5
+  # CapsLock 交还系统，保留真正的大写锁定
+  ascii_composer/good_old_caps_lock: true
+  ascii_composer/switch_key/Caps_Lock: noop
+  # 彻底屏蔽 Shift 切换中英文，杜绝误触导致万象变成 abc 英文模式
+  ascii_composer/switch_key/Shift_L: noop
+  ascii_composer/switch_key/Shift_R: noop
+  ascii_composer/switch_key/Control_L: noop
+  ascii_composer/switch_key/Control_R: noop
+  # 翻页键
+  key_binder/bindings/+:
+    - { when: has_menu, accept: minus, send: Page_Up }
+    - { when: has_menu, accept: equal, send: Page_Down }
+  # 移除 Ctrl+` 快捷键，改用 F4 唤出状态面板（避免与终端/VSCode的 Ctrl+` 冲突）
+  switcher/hotkeys:
+    - F4

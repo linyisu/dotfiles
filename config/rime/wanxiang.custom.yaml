@@ -1,0 +1,28 @@
+# 万象拼音方案级补丁
+patch:
+  # 从拼音字母表移除大写 A-Z
+  speller/alphabet: "zyxwvutsrqponmlkjihgfedcba1234567890`;/\\"
+
+  # 万象始终默认中文模式（switches 第0项 ascii_mode reset: 0 = 中文）
+  switches/@0/reset: 0
+
+  # 开启 librime 原生邻键/乱序自动纠错 + 基于万象语法模型 (.gram) 的上下文智能调频
+  translator/enable_correction: true
+  translator/contextual_suggestions: true
+
+  # 补充万象全拼未覆盖的无冲突高频乱序容错（全是非法拼音组合，不污染正常候选）
+  speller/algebra/+:
+    # ai 错打成 ia（补齐 zia->zai, cia->cai, sia->sai, zhia->zhai, bia->bai, tia->tai 等；避开合法音节 lia）
+    - derive/^([zcs]h?|[bpmdtn])ai$/$1ia/
+    # an 错打成 na（如 zna->zan, kna->kan, hna->han, bna->ban, yna->yan 等）
+    - derive/^([zcs]h?|[bpmfdtnlgkhrwy])an$/$1na/
+    # en 错打成 ne（如 zne->zen, hne->hen, rne->ren, mne->men, bne->ben 等）
+    - derive/^([zcs]h?|[bpmfngkhrw])en$/$1ne/
+    # in 错打成 ni（如 jni->jin, xni->xin, qni->qin, lni->lin, yni->yin 等）
+    - derive/^([jqxlnmpby])in$/$1ni/
+    # ian 错打成 ina / ain（如 jina/jain->jian, xina/xain->xian, tina/tain->tian 等）
+    - derive/^([jqxlnmpbdt])ian$/$1ina/
+    - derive/^([jqxlnmpbdt])ian$/$1ain/
+    # uan 错打成 aun / una（如 haun/huna->huan, gaun->guan, shaun->shuan, yaun->yuan 等）
+    - derive/^([zcs]h?|[dtlngkhrjqxy])uan$/$1aun/
+    - derive/^([zcs]h?|[dtlngkhrjqxy])uan$/$1una/

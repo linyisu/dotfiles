@@ -52,3 +52,10 @@ noto-fonts-emoji
 neovim
 tree-sitter-cli
 zed
+
+# Input Method (Fcitx5 + Rime)
+fcitx5
+fcitx5-gtk
+fcitx5-qt
+fcitx5-configtool
+fcitx5-rime

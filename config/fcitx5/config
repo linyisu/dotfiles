@@ -1,0 +1,10 @@
+[Hotkey]
+# 临时切换输入法
+AltTriggerKeys=
+
+[Hotkey/TriggerKeys]
+0=Control+Shift+Shift_L
+
+[Hotkey/EnumerateForwardKeys]
+0=Control+Shift+Shift_L
+1=Control+Shift+Shift_R

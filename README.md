@@ -11,6 +11,7 @@
   - `neovim`：基于 `lazy.nvim`，主用 `snacks.nvim`、`blink.cmp`、`fzf-lua`、`conform.nvim`、`treesitter`、`mason`
   - `zed`：开启了 `vim_mode` 和 Ayu 主题
 - **字体与系统环境**：`Maple Mono NF CN`、`ttf-jetbrains-mono-nerd`、`fontconfig`（`conf.d` 注入）、`environment.d`
+- **输入法**：`fcitx5` + `fcitx5-rime` + 万象拼音（`rime-wanxiang-pinyin` + `rime-wanxiang-gram-zh-hans`，带高频乱序纠错），附带独立提取的圆角薄荷绿浅/深色主题（`mint` / `mint-dark`，零插件依赖）
 - **版本控制**：`.gitconfig`、全局 `ignore`、`jj`（`config.toml`）、`jj-bond`
 
 ## 使用方式
@@ -31,6 +32,7 @@ cd ~/dotfiles
 ./install.sh --no-adopt-local  # 不自动把原电脑已有配置迁移进 *.local（仍会备份）
 ./install.sh --no-packages     # 跳过 pacman 装包
 ./install.sh --no-fonts        # 跳过字体下载
+./install.sh --no-ime-sync     # 跳过 Rime 重新部署与 fcitx5 重载
 ./install.sh --dry-run         # 只打印将要执行的操作
 ```
 

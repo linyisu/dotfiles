@@ -9,6 +9,7 @@ INSTALL_PACKAGES=1
 INSTALL_FONTS=1
 SYNC_NVIM=1
 SYNC_YAZI=1
+SYNC_IME=1
 ADOPT_LOCAL=1
 SKIP_EXISTING=0
 DRY_RUN=0
@@ -23,6 +24,7 @@ Options:
   --no-fonts         Skip MapleMono-NF-CN font download
   --no-nvim-sync     Skip headless Neovim plugin pre-sync
   --no-yazi-sync     Skip Yazi plugin installation (ya pkg install)
+  --no-ime-sync      Skip Rime schema deploy and fcitx5 hot reload
   --no-adopt-local   Do not migrate existing machine configs into *.local overrides
   --skip-existing    Keep existing non-dotfile configs untouched (only fill missing ones)
   --dry-run          Print actions without modifying the system
@@ -37,11 +39,13 @@ while [[ $# -gt 0 ]]; do
       INSTALL_FONTS=0
       SYNC_NVIM=0
       SYNC_YAZI=0
+      SYNC_IME=0
       ;;
     --no-packages) INSTALL_PACKAGES=0 ;;
     --no-fonts) INSTALL_FONTS=0 ;;
     --no-nvim-sync) SYNC_NVIM=0 ;;
     --no-yazi-sync) SYNC_YAZI=0 ;;
+    --no-ime-sync) SYNC_IME=0 ;;
     --no-adopt-local) ADOPT_LOCAL=0 ;;
     --skip-existing) SKIP_EXISTING=1 ;;
     --dry-run) DRY_RUN=1 ;;
@@ -423,6 +427,46 @@ install_packages() {
 
   info "Installing ${#pkgs[@]} packages via pacman..."
   run sudo pacman -Syu --needed --noconfirm "${pkgs[@]}"
+
+  install_ime_wanxiang_packages
+}
+
+install_ime_wanxiang_packages() {
+  local ime_pkgs=(rime-wanxiang-pinyin rime-wanxiang-gram-zh-hans)
+  local missing=()
+  local p
+  for p in "${ime_pkgs[@]}"; do
+    if ! pacman -Q "$p" >/dev/null 2>&1; then
+      missing+=("$p")
+    fi
+  done
+
+  if [[ ${#missing[@]} -eq 0 ]]; then
+    ok "Wanxiang Rime packages already installed"
+    return 0
+  fi
+
+  local all_in_sync=1
+  for p in "${missing[@]}"; do
+    if ! pacman -Si "$p" >/dev/null 2>&1; then
+      all_in_sync=0
+      break
+    fi
+  done
+
+  if [[ $all_in_sync -eq 1 ]]; then
+    info "Installing Wanxiang Rime packages via pacman: ${missing[*]}"
+    run sudo pacman -S --needed --noconfirm "${missing[@]}"
+  elif command -v paru >/dev/null 2>&1; then
+    info "Installing Wanxiang Rime packages via paru: ${missing[*]}"
+    run paru -S --needed --noconfirm "${missing[@]}"
+  elif command -v yay >/dev/null 2>&1; then
+    info "Installing Wanxiang Rime packages via yay: ${missing[*]}"
+    run yay -S --needed --noconfirm "${missing[@]}"
+  else
+    warn "Could not auto-install ${missing[*]} (not in pacman repos and no paru/yay found)."
+    warn "Enable [archlinuxcn] or install paru/yay, then run: paru -S ${missing[*]}"
+  fi
 }
 
 install_maple_font() {
@@ -509,6 +553,14 @@ link_configs() {
   # Link environment.d snippets individually so desktop-specific files aren't clobbered.
   link_dir_files "$DOTFILES_DIR/config/environment.d" "$HOME/.config/environment.d"
 
+  # Input method: Fcitx5 configs, standalone Mint light/dark themes, and Rime Wanxiang patches
+  # (per-file symlinks so runtime caches like cached_layouts, build/, *.userdb/ stay local)
+  backup_and_link "$DOTFILES_DIR/config/fcitx5/config" "$HOME/.config/fcitx5/config"
+  backup_and_link "$DOTFILES_DIR/config/fcitx5/profile" "$HOME/.config/fcitx5/profile"
+  link_dir_files "$DOTFILES_DIR/config/fcitx5/conf" "$HOME/.config/fcitx5/conf"
+  link_dir_files "$DOTFILES_DIR/config/fcitx5/themes" "$HOME/.local/share/fcitx5/themes"
+  link_dir_files "$DOTFILES_DIR/config/rime" "$HOME/.local/share/fcitx5/rime"
+
   sync_gtk_bookmarks
 }
 
@@ -550,6 +602,34 @@ sync_yazi_plugins() {
   fi
 }
 
+sync_ime() {
+  local rime_dir="$HOME/.local/share/fcitx5/rime"
+  if command -v rime_deployer >/dev/null 2>&1 && [[ -d /usr/share/rime-data ]]; then
+    info "Deploying Rime Wanxiang schema..."
+    if [[ $DRY_RUN -eq 1 ]]; then
+      printf '[dry-run] rime_deployer --build %s /usr/share/rime-data\n' "$rime_dir"
+    else
+      mkdir -p "$rime_dir"
+      if rime_deployer --build "$rime_dir" /usr/share/rime-data >/dev/null 2>&1; then
+        ok "Rime Wanxiang schema deployed"
+      else
+        warn "rime_deployer reported warnings; trigger Deploy from Fcitx5 tray menu if needed."
+      fi
+    fi
+  fi
+
+  if command -v fcitx5-remote >/dev/null 2>&1 && pgrep -x fcitx5 >/dev/null 2>&1; then
+    info "Reloading running fcitx5 instance..."
+    if [[ $DRY_RUN -eq 1 ]]; then
+      printf '[dry-run] fcitx5-remote -r\n'
+    elif fcitx5-remote -r; then
+      ok "Fcitx5 reloaded"
+    else
+      warn "Failed to reload fcitx5; restart fcitx5 manually to apply theme/config changes."
+    fi
+  fi
+}
+
 if [[ $INSTALL_PACKAGES -eq 1 ]]; then
   install_packages
 fi
@@ -559,6 +639,10 @@ if [[ $INSTALL_FONTS -eq 1 ]]; then
 fi
 
 link_configs
+
+if [[ $SYNC_IME -eq 1 ]]; then
+  sync_ime
+fi
 
 if [[ $SYNC_YAZI -eq 1 ]]; then
   sync_yazi_plugins
