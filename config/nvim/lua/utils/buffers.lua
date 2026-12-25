@@ -51,6 +51,14 @@ local function open_dashboard_if_empty(win)
 end
 
 function M.close(buf)
+	local lc = package.loaded["codediff.ui.lifecycle"]
+	if lc and (buf == nil or buf == 0) then
+		local tab = vim.api.nvim_get_current_tabpage()
+		if lc.get_session(tab) then
+			lc.close(tab)
+			return
+		end
+	end
 	local win = vim.api.nvim_get_current_win()
 	Snacks.bufdelete(buf)
 	vim.schedule(function()

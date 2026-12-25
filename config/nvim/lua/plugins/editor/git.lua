@@ -1,3 +1,27 @@
+local function toggle_codediff(panel_name, cmd)
+	local ok, lc = pcall(require, "codediff.ui.lifecycle")
+	if ok then
+		local cur = vim.api.nvim_get_current_tabpage()
+		local cur_sess = lc.get_session(cur)
+		if cur_sess then
+			local same = cur_sess.panel and cur_sess.panel.name == panel_name
+			lc.close(cur)
+			if same then
+				return
+			end
+		else
+			for _, tab in ipairs(vim.api.nvim_list_tabpages()) do
+				local sess = lc.get_session(tab)
+				if sess and sess.panel and sess.panel.name == panel_name then
+					vim.api.nvim_set_current_tabpage(tab)
+					return
+				end
+			end
+		end
+	end
+	vim.cmd(cmd)
+end
+
 return {
 	{
 		"linyisu/jj-bond.nvim",
@@ -13,8 +37,8 @@ return {
 		dependencies = { "MunifTanjim/nui.nvim" },
 		cmd = "CodeDiff",
 		keys = {
-			{ "<leader>ga", "<cmd>CodeDiff<cr>", desc = "差异审查 (CodeDiff)" },
-			{ "<leader>gh", "<cmd>CodeDiff history<cr>", desc = "提交差异历史 (CodeDiff)" },
+			{ "<leader>ga", function() toggle_codediff("explorer", "CodeDiff") end, desc = "开关差异审查 (CodeDiff)" },
+			{ "<leader>gh", function() toggle_codediff("history", "CodeDiff history") end, desc = "开关提交历史 (CodeDiff)" },
 		},
 		opts = {
 			explorer = {
@@ -26,6 +50,7 @@ return {
 				view = {
 					next_file = "<Tab>",
 					prev_file = "<S-Tab>",
+					close_on_open_in_prev_tab = true, -- 按 gf 跳回原编辑页时顺便关闭审查层
 				},
 			},
 		},

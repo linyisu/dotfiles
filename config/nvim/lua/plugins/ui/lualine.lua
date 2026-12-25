@@ -86,12 +86,16 @@ return {
 				lualine_c = {
 					{
 						function()
-							if vim.bo.filetype == "jj-bond" then
-								return " jj-bond"
-							end
 							if vim.bo.buftype == "terminal" then
+								local name = vim.api.nvim_buf_get_name(0)
+								local cmd = name:match("^term://.-//%d+:(.*)$") or ""
+								local bin = vim.fn.fnamemodify(vim.trim(cmd):match("^%S+") or "", ":t")
+								local shells = { sh = true, bash = true, zsh = true, fish = true, nu = true }
+								if bin ~= "" and not shells[bin] then
+									return " " .. bin
+								end
 								local cwd = vim.fn.fnamemodify(vim.uv.cwd() or "", ":t")
-								return " " .. (cwd ~= "" and cwd or "terminal")
+								return " " .. (cwd ~= "" and cwd or (bin ~= "" and bin or "terminal"))
 							end
 							local path = vim.fn.expand("%:~:.")
 							return path ~= "" and path or ""
