@@ -86,8 +86,12 @@ return {
 				lualine_c = {
 					{
 						function()
-							if vim.api.nvim_get_mode().mode == "t" then
-								return " " .. vim.fn.expand("%:t")
+							if vim.bo.filetype == "jj-bond" then
+								return " jj-bond"
+							end
+							if vim.bo.buftype == "terminal" then
+								local cwd = vim.fn.fnamemodify(vim.uv.cwd() or "", ":t")
+								return " " .. (cwd ~= "" and cwd or "terminal")
 							end
 							local path = vim.fn.expand("%:~:.")
 							return path ~= "" and path or ""

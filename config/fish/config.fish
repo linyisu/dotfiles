@@ -35,17 +35,15 @@ if type -q zoxide
 end
 if type -q starship
     starship init fish | source
-    # 去掉首次提示符前的顶部多余空行（避免内置终端第 1 行留白，后续命令间仍保留空行）
+    # 去掉 Starship 每次重绘自带的顶部空行（防止首行留白，以及缩窗 SIGWINCH 时提示符不断下移）
+    # 改为仅在真正执行完命令后输出 1 行呼吸空行
     functions -c fish_prompt __starship_fish_prompt
-    set -g __starship_first_prompt 1
     function fish_prompt
-        if set -q __starship_first_prompt
-            set -e __starship_first_prompt
-            set -l out (__starship_fish_prompt | string collect -N)
-            printf '%s' (string replace -r '^((?:\x1b\[[0-9;?]*[A-Za-z])*)\r?\n' '$1' -- "$out" | string collect -N)
-        else
-            __starship_fish_prompt
-        end
+        set -l out (__starship_fish_prompt | string collect -N)
+        printf '%s' (string replace -r '^((?:\x1b\[[0-9;?]*[A-Za-z])*)\r?\n' '$1' -- "$out" | string collect -N)
+    end
+    function __starship_postexec_newline --on-event fish_postexec
+        echo
     end
 end
 if type -q direnv

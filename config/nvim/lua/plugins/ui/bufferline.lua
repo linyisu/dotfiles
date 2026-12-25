@@ -79,6 +79,14 @@ return {
 					.. (diag.warning and icons.Warn .. diag.warning or "")
 				return vim.trim(ret)
 			end,
+			offsets = {
+				{
+					filetype = "snacks_terminal",
+					text = "",
+					text_align = "left",
+					separator = true,
+				},
+			},
 		},
 		highlights = build_highlights(),
 	},
