@@ -5,6 +5,7 @@ local silent = { silent = true }
 -- 基础按键
 -- =============================================================================
 map("t", "<C-]>", "<C-\\><C-n>", silent)
+map("n", "<Esc>", "<cmd>nohlsearch<cr>", silent)
 map("n", "q", "<Nop>") -- 禁用宏录制，避免误触 q: / q/ / q?
 map({ "n", "t" }, "<C-z>", "<Nop>", silent)
 map("i", "<C-r>", "<Nop>", silent)

@@ -6,7 +6,7 @@ return {
 		notify = { enabled = false }, -- 交由 snacks.notifier 统一处理并记录历史，避免抢占导致 <leader>n 查不到通知
 		messages = {
 			view = "mini",
-			view_search = "virtualtext",
+			view_search = "mini", -- 避免 virtualtext 粘在代码行尾不消失；放右下角 mini 1.2s 自动淡出
 		},
 		lsp = {
 			progress = { enabled = true },
