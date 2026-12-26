@@ -214,7 +214,7 @@ function M.section(dashboard)
 		items[#items + 1] = {
 			align = "center",
 			text = chunks,
-			padding = 0,
+			padding = r == height and 3 or 0,
 		}
 	end
 
