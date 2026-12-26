@@ -130,22 +130,12 @@ return {
 			},
 		},
 
-		-- 缩进提示：关掉满屏静态灰线，内层作用域用圆角支架 ╭─│╰，顶层用细竖线兜底
+		-- 缩进提示：关掉满屏静态灰线与横向支架，仅在当前作用域左侧显示一根极淡细竖线
 		indent = {
 			enabled = true,
 			indent = { enabled = false },
 			scope = { enabled = true, char = "▏", only_current = true },
-			chunk = {
-				enabled = true,
-				only_current = true,
-				char = {
-					corner_top = "╭",
-					corner_bottom = "╰",
-					horizontal = "─",
-					vertical = "│",
-					arrow = "─",
-				},
-			},
+			chunk = { enabled = false },
 			animate = { enabled = false },
 		},
 

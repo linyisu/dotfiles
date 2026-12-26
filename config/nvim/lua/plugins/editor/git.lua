@@ -76,8 +76,8 @@ return {
 					untracked = { text = "┆" },
 				},
 				signs_staged_enable = true,
-				signcolumn = true, -- Toggle with `:Gitsigns toggle_signs`
-				numhl = false, -- Toggle with `:Gitsigns toggle_numhl`
+				signcolumn = false, -- 去掉行旁竖条，改用行号染色
+				numhl = true, -- 通过行号柔和染色指示 Git 新增/修改/删除
 				linehl = false, -- Toggle with `:Gitsigns toggle_linehl`
 				word_diff = false, -- Toggle with `:Gitsigns toggle_word_diff`
 				watch_gitdir = {

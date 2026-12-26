@@ -136,10 +136,15 @@ return {
 				hl.SnacksPickerPathIgnored = { fg = c.comment }
 				hl.SnacksPickerPathHidden = { fg = c.comment }
 
-				-- 5. 默认文件图标与圆角作用域支架
+				-- 5. 默认文件图标、极淡作用域细竖线与行号 Git 染色（与文件树绿/黄/红一致，加粗提亮，避免与当前行蓝色冲突）
 				hl.MiniIconsGrey = { fg = "#6e78a0" }
-				hl.SnacksIndentScope = { fg = "#565f89", nocombine = true }
-				hl.SnacksIndentChunk = { fg = "#6183bb", nocombine = true }
+				hl.SnacksIndentScope = { fg = "#3b4261", nocombine = true }
+				hl.GitSignsAddNr = { fg = c.green, bold = true }
+				hl.GitSignsChangeNr = { fg = c.yellow, bold = true }
+				hl.GitSignsDeleteNr = { fg = c.red, bold = true }
+				hl.GitSignsStagedAddNr = { fg = "#73a857" }
+				hl.GitSignsStagedChangeNr = { fg = "#b58d52" }
+				hl.GitSignsStagedDeleteNr = { fg = "#c45d72" }
 			end,
 		},
 	},
