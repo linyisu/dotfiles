@@ -6,8 +6,9 @@ patch:
   # 万象始终默认中文模式（switches 第0项 ascii_mode reset: 0 = 中文）
   switches/@0/reset: 0
 
-  # 开启 librime 原生邻键/乱序自动纠错 + 基于万象语法模型 (.gram) 的上下文智能调频
-  translator/enable_correction: true
+  # 关闭 librime 原生邻键纠错（会过度模糊切分并污染正常候选，如 zai 冒出「下」、长句乱出「这个词/字/组」）
+  # 保留万象语法模型 (.gram) 上下文调频 + 下方无冲突乱序容错规则
+  translator/enable_correction: false
   translator/contextual_suggestions: true
 
   # 补充万象全拼未覆盖的无冲突高频乱序容错（全是非法拼音组合，不污染正常候选）

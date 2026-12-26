@@ -88,7 +88,7 @@ return {
 				current_line_blame = true, -- Toggle with `:Gitsigns toggle_current_line_blame`
 				current_line_blame_opts = {
 					virt_text = true,
-					virt_text_pos = "eol", -- 'eol' | 'overlay' | 'right_align'
+					virt_text_pos = "right_align", -- 右对齐显示，避免与行尾行内诊断重叠截断
 					delay = 500,
 					ignore_whitespace = false,
 					virt_text_priority = 100,
