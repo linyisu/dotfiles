@@ -106,27 +106,26 @@ return {
 		statuscolumn = { enabled = true },
 		words = { enabled = true },
 
-		-- 首页 Dashboard（固定 Elite 艺术字 + 12 套随机 2D 渐变色盘，默认居中排布）
+		-- 首页 Dashboard（纯极简：只展示居中 Elite 渐变艺术字，常用快捷键静默保留）
 		dashboard = {
 			enabled = true,
 			preset = {
 				keys = {
-					{ icon = " ", key = "f", desc = "Find File", action = ":lua Snacks.dashboard.pick('files')" },
-					{ icon = " ", key = "n", desc = "New File", action = ":ene | startinsert" },
-					{ icon = " ", key = "g", desc = "Find Text", action = ":lua Snacks.dashboard.pick('live_grep')" },
-					{ icon = " ", key = "r", desc = "Recent Files", action = ":lua Snacks.dashboard.pick('oldfiles')" },
-					{ icon = " ", key = "c", desc = "Config", action = ":lua Snacks.dashboard.pick('files', {cwd = vim.fn.stdpath('config')})" },
-					{ icon = " ", key = "s", desc = "Restore Session", section = "session" },
-					{ icon = "󰒲 ", key = "L", desc = "Lazy", action = ":Lazy", enabled = package.loaded.lazy ~= nil },
-					{ icon = " ", key = "q", desc = "Quit", action = ":qa" },
+					{ key = "f", hidden = true, action = ":lua Snacks.dashboard.pick('files')" },
+					{ key = "n", hidden = true, action = ":ene | startinsert" },
+					{ key = "g", hidden = true, action = ":lua Snacks.dashboard.pick('live_grep')" },
+					{ key = "r", hidden = true, action = ":lua Snacks.dashboard.pick('oldfiles')" },
+					{ key = "c", hidden = true, action = ":lua Snacks.dashboard.pick('files', {cwd = vim.fn.stdpath('config')})" },
+					{ key = "s", hidden = true, section = "session" },
+					{ key = "L", hidden = true, action = ":Lazy", enabled = package.loaded.lazy ~= nil },
+					{ key = "q", hidden = true, action = ":qa" },
 				},
 			},
 			sections = {
 				function(dashboard)
 					return require("utils.dashboard_logo").section(dashboard)
 				end,
-				{ section = "keys", gap = 1, padding = 1 },
-				{ section = "startup" },
+				{ section = "keys" },
 			},
 		},
 
