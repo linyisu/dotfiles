@@ -21,9 +21,9 @@ cursor-style-blink = false
 # More effects (kitty-like tail, ripples): https://github.com/sahaj-b/ghostty-cursor-shaders
 # If the window ever renders black, comment out the custom-shader line to recover.
 custom-shader = shaders/cursor_warp.glsl
-# Keeps the animation loop running while unfocused; set to true to save CPU at the
-# cost of freezing a trail mid-flight when the window loses focus.
-custom-shader-animation = always
+# Only animate while focused. `always` keeps one animation loop per surface
+# running even when unfocused and is noticeably heavier on CPU/GPU.
+custom-shader-animation = true
 
 # Scrollback
 scrollback-limit = 3023
