@@ -107,6 +107,8 @@ return {
 				hl.Visual = { bg = "#364a82" }
 				hl.TreesitterContext = { bg = "#1f2335" }
 				hl.TreesitterContextBottom = { sp = c.bg_highlight, underline = true }
+				hl.TreesitterContextLineNumber = { fg = c.fg_gutter, bg = "#1f2335" }
+				hl.TreesitterContextLineNumberBottom = { fg = c.fg_gutter, bg = "#1f2335", sp = c.bg_highlight, underline = true }
 
 				-- 3. 诊断、未使用符号与同词高亮
 				hl.DiagnosticUnderlineError = { sp = c.error, undercurl = true }
@@ -145,6 +147,8 @@ return {
 				hl.GitSignsStagedAddNr = { fg = "#73a857" }
 				hl.GitSignsStagedChangeNr = { fg = "#b58d52" }
 				hl.GitSignsStagedDeleteNr = { fg = "#c45d72" }
+				hl.CodeDiffAddNr = { fg = c.green, bold = true }
+				hl.CodeDiffDeleteNr = { fg = c.red, bold = true }
 			end,
 		},
 	},
