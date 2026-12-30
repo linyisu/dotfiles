@@ -105,6 +105,15 @@ return {
 				},
 				lualine_x = {
 					{
+						function()
+							return require("utils.acm").status()
+						end,
+						cond = function()
+							return require("utils.acm").status() ~= ""
+						end,
+						color = { fg = c.green, bg = "NONE", gui = "bold" },
+					},
+					{
 						"diff",
 						symbols = { added = "+", modified = "~", removed = "-" },
 						color = { bg = "NONE" },

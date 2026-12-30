@@ -30,6 +30,8 @@ return {
 				{ pattern = "scratch", icon = "󰠮 ", color = "orange" },
 				{ pattern = "command", icon = " ", color = "azure" },
 				{ pattern = "competitest", icon = "󰙨 ", color = "green" },
+				{ pattern = "acm", icon = "󰙨 ", color = "green" },
+				{ pattern = "language", icon = "󰗊 ", color = "cyan" },
 				{ pattern = "testcase", icon = "󰙨 ", color = "green" },
 				{ pattern = "receive", icon = "󰇚 ", color = "cyan" },
 				{ pattern = "run", icon = " ", color = "green" },

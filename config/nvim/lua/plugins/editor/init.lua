@@ -11,6 +11,7 @@ return {
 	require("plugins.editor.move"),
 	require("plugins.editor.multicursor"),
 	require("plugins.editor.search"),
+	require("plugins.editor.competitest"),
 	{
 		"windwp/nvim-ts-autotag",
 		ft = {
@@ -112,21 +113,21 @@ return {
 				function()
 					require("todo-comments").jump_next()
 				end,
-				desc = "下一个 TODO 注释",
+				desc = "Next Todo Comment",
 			},
 			{
 				"[t",
 				function()
 					require("todo-comments").jump_prev()
 				end,
-				desc = "上一个 TODO 注释",
+				desc = "Previous Todo Comment",
 			},
 			{
 				"<leader>st",
 				function()
 					Snacks.picker.pick(require("todo-comments.snacks").source)
 				end,
-				desc = "搜索 TODO 注释",
+				desc = "Search Todos",
 			},
 		},
 	},

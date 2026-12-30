@@ -452,6 +452,18 @@ return {
 				Snacks.toggle.inlay_hints({ name = "Inlay Hints" }):map("<leader>uh")
 				Snacks.toggle.indent({ name = "Indent Guides" }):map("<leader>ug")
 				Snacks.toggle.dim({ name = "Dimming" }):map("<leader>uD")
+				Snacks.toggle
+					.new({
+						id = "acm_mode",
+						name = "ACM Mode (Persistent Listener)",
+						get = function()
+							return require("utils.acm").listening
+						end,
+						set = function(state)
+							require("utils.acm").set_listening(state)
+						end,
+					})
+					:map("<leader>ua")
 			end,
 		})
 	end,

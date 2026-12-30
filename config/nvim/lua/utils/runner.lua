@@ -49,6 +49,10 @@ local function file_runner(buf, root)
 	elseif ft == "go" then
 		return "Run Go: " .. rel, "go run " .. target
 	elseif ft == "rust" then
+		local bin = rel:match("^src/bin/([^/]+)%.rs$")
+		if bin and vim.uv.fs_stat(vim.fs.joinpath(root, "Cargo.toml")) then
+			return "Cargo run bin: " .. bin, "cargo run --quiet --bin " .. bin
+		end
 		local example = rel:match("^examples/([^/]+)%.rs$")
 		if example and vim.uv.fs_stat(vim.fs.joinpath(root, "Cargo.toml")) then
 			return "Cargo example: " .. example, "cargo run --example " .. example
@@ -161,5 +165,8 @@ function M.run_last()
 		M.select()
 	end
 end
+
+M.run = M.select
+M.rerun = M.run_last
 
 return M
