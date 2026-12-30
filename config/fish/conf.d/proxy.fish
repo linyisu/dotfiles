@@ -1,18 +1,18 @@
 # Clash Verge Rev proxy helpers for interactive fish sessions.
-# Auto-enables only when local port 7897 is listening so fresh installs stay usable.
+# When TUN mode (Meta interface) is active, traffic is routed transparently by Clash rules
+# (foreign via proxy, domestic direct), so HTTP_PROXY env vars should stay unset.
 
-function proxy_on
-    set -gx http_proxy http://127.0.0.1:7897
-    set -gx https_proxy http://127.0.0.1:7897
-    set -gx HTTP_PROXY $http_proxy
-    set -gx HTTPS_PROXY $https_proxy
-    set -gx all_proxy http://127.0.0.1:7897
-    set -gx ALL_PROXY $all_proxy
-    set -gx no_proxy localhost,127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,.edu.cn
-    set -gx NO_PROXY $no_proxy
+function __clash_detect_port
+    for p in 7897 7900 7890
+        if type -q ss; and ss -ltn 2>/dev/null | grep -qE ":$p\b"
+            echo $p
+            return 0
+        end
+    end
+    return 1
 end
 
-function proxy_off
+function __clear_proxy_env
     set -e http_proxy
     set -e https_proxy
     set -e HTTP_PROXY
@@ -21,14 +21,51 @@ function proxy_off
     set -e ALL_PROXY
     set -e no_proxy
     set -e NO_PROXY
-    echo "Proxy disabled"
+end
+
+function proxy_on -a port
+    if test -z "$port"
+        set port (__clash_detect_port)
+        if test -z "$port"
+            set port 7897
+        end
+    end
+    set -gx http_proxy "http://127.0.0.1:$port"
+    set -gx https_proxy "http://127.0.0.1:$port"
+    set -gx HTTP_PROXY $http_proxy
+    set -gx HTTPS_PROXY $https_proxy
+    set -gx all_proxy "http://127.0.0.1:$port"
+    set -gx ALL_PROXY $all_proxy
+    set -gx no_proxy "localhost,127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,.cn,.edu.cn,jihulab.com"
+    set -gx NO_PROXY $no_proxy
+    echo "Env proxy enabled on 127.0.0.1:$port"
+end
+
+function proxy_off
+    __clear_proxy_env
+    echo "Env proxy disabled (TUN routing unaffected)"
 end
 
 function proxy_status
-    env | grep -Ei '^(http_proxy|https_proxy|all_proxy|no_proxy)=' || true
-    ss -ltn 2>/dev/null | grep -E ':7897\b' || true
+    if ip link show Meta >/dev/null 2>&1
+        echo "TUN mode: ACTIVE (Meta interface - rule split: foreign->proxy, domestic->direct)"
+    else
+        echo "TUN mode: INACTIVE"
+    end
+    env | grep -Ei '^(http_proxy|https_proxy|all_proxy|no_proxy)=' || echo "Env proxy: UNSET"
+    if type -q ss
+        ss -ltn 2>/dev/null | grep -E ':(7897|7900|7890)\b' || true
+    end
 end
 
-if status is-interactive; and type -q ss; and ss -ltn 2>/dev/null | grep -qE ':7897\b'
-    proxy_on
+if status is-interactive
+    if ip link show Meta >/dev/null 2>&1
+        # TUN already handles split routing transparently; clear stale env vars
+        __clear_proxy_env
+    else if set -l active_port (__clash_detect_port)
+        proxy_on $active_port >/dev/null
+    else
+        # No local proxy listening; clear stale env vars so network stays usable
+        __clear_proxy_env
+    end
 end

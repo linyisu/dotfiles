@@ -3,6 +3,14 @@
 set -gx EDITOR nvim
 fish_add_path -g "$HOME/.local/bin" "$HOME/.cargo/bin"
 
+if type -q mise
+    if status is-interactive
+        mise activate fish | source
+    else
+        mise activate fish --shims | source
+    end
+end
+
 if not status is-interactive
     # Non-interactive machine-local overrides (PATH, env vars, etc.)
     if test -f "$HOME/.config/fish/local.fish"
