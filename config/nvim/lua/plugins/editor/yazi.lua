@@ -11,17 +11,17 @@ return {
 			"<leader>-",
 			mode = { "n", "x" },
 			"<cmd>Yazi<cr>",
-			desc = "在当前文件打开 Yazi",
+			desc = "Open Yazi at Current File",
 		},
 		{
 			"<leader>cw",
 			"<cmd>Yazi cwd<cr>",
-			desc = "在工作目录打开 Yazi",
+			desc = "Open Yazi in CWD",
 		},
 		{
 			"<leader>cy",
 			"<cmd>Yazi toggle<cr>",
-			desc = "恢复上次 Yazi 位置",
+			desc = "Resume Last Yazi Session",
 		},
 	},
 	--- @type YaziConfig

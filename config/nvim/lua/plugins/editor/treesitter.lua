@@ -75,7 +75,7 @@ return {
 				function()
 					require("treesitter-context").toggle()
 				end,
-				desc = "顶部函数上下文",
+				desc = "Toggle Treesitter Context",
 			},
 		},
 	},

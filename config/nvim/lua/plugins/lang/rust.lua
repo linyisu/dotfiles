@@ -44,16 +44,16 @@ vim.g.rustaceanvim = {
 					desc = desc,
 				})
 			end
-			map("<leader>ce", "<Cmd>RustLsp expandMacro<CR>", "展开 Rust 宏")
-			map("<leader>rr", "<Cmd>RustLsp runnables<CR>", "运行 Rust 目标")
-			map("<leader>rt", "<Cmd>RustLsp testables<CR>", "运行 Rust 测试")
-			map("<leader>rd", "<Cmd>RustLsp renderDiagnostic<CR>", "Rust 诊断详情")
-			map("<leader>re", "<Cmd>RustLsp explainError<CR>", "解释 Rust 错误码")
-			map("<leader>rm", "<Cmd>RustLsp expandMacro<CR>", "展开 Rust 宏")
-			map("<leader>rc", "<Cmd>RustLsp openCargo<CR>", "打开 Cargo.toml")
-			map("<leader>rp", "<Cmd>RustLsp parentModule<CR>", "跳转到父模块")
-			map("<leader>rj", "<Cmd>RustLsp joinLines<CR>", "Rust 智能合并行", { "n", "x" })
-			map("<leader>rD", "<Cmd>RustLsp openDocs<CR>", "打开 docs.rs 文档")
+			map("<leader>ce", "<Cmd>RustLsp expandMacro<CR>", "Rust: Expand Macro")
+			map("<leader>rr", "<Cmd>RustLsp runnables<CR>", "Rust: Runnables")
+			map("<leader>rt", "<Cmd>RustLsp testables<CR>", "Rust: Testables")
+			map("<leader>rd", "<Cmd>RustLsp renderDiagnostic<CR>", "Rust: Render Diagnostic")
+			map("<leader>re", "<Cmd>RustLsp explainError<CR>", "Rust: Explain Error")
+			map("<leader>rm", "<Cmd>RustLsp expandMacro<CR>", "Rust: Expand Macro")
+			map("<leader>rc", "<Cmd>RustLsp openCargo<CR>", "Rust: Open Cargo.toml")
+			map("<leader>rp", "<Cmd>RustLsp parentModule<CR>", "Rust: Parent Module")
+			map("<leader>rj", "<Cmd>RustLsp joinLines<CR>", "Rust: Join Lines", { "n", "x" })
+			map("<leader>rD", "<Cmd>RustLsp openDocs<CR>", "Rust: Open Docs")
 			if initialized_clients[client.id] then
 				run_flycheck(client, bufnr)
 			end

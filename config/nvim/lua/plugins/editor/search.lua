@@ -16,7 +16,7 @@ return {
 				})
 			end,
 			mode = { "n", "x" },
-			desc = "全局搜索与替换",
+			desc = "Search and Replace",
 		},
 	},
 }

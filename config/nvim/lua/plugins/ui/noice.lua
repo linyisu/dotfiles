@@ -88,38 +88,38 @@ return {
     -- stylua: ignore
     keys = {
         {
-            "<leader>sn", "", desc = "+消息记录"
+            "<leader>sn", "", desc = "+Messages"
         },
         {
             "<S-Enter>",
             function() require("noice").redirect(vim.fn.getcmdline()) end,
             mode = "c",
-            desc = "重定向命令行输出"
+            desc = "Redirect Cmdline"
         },
         {
             "<leader>snl",
             function() require("noice").cmd("last") end,
-            desc = "最近一条消息"
+            desc = "Noice Last Message"
         },
         {
             "<leader>snh",
             function() require("noice").cmd("history") end,
-            desc = "消息历史"
+            desc = "Noice History"
         },
         {
             "<leader>sna",
             function() require("noice").cmd("all") end,
-            desc = "全部消息"
+            desc = "Noice All"
         },
         {
             "<leader>snd",
             function() require("noice").cmd("dismiss") end,
-            desc = "关闭全部弹窗"
+            desc = "Dismiss All"
         },
         {
             "<leader>snt",
             function() require("noice").cmd("pick") end,
-            desc = "搜索消息记录"
+            desc = "Noice Picker"
         },
         {
             "<c-f>",

@@ -53,32 +53,32 @@ return {
 			{
 				"<leader>xx",
 				"<cmd>Trouble diagnostics toggle<cr>",
-				desc = "项目诊断 (Trouble)",
+				desc = "Diagnostics (Trouble)",
 			},
 			{
 				"<leader>xX",
 				"<cmd>Trouble diagnostics toggle filter.buf=0<cr>",
-				desc = "当前文件诊断 (Trouble)",
+				desc = "Buffer Diagnostics (Trouble)",
 			},
 			{
 				"<leader>cs",
 				"<cmd>Trouble symbols toggle focus=false<cr>",
-				desc = "代码符号 (Trouble)",
+				desc = "Symbols (Trouble)",
 			},
 			{
 				"<leader>cl",
 				"<cmd>Trouble lsp toggle focus=false win.position=right<cr>",
-				desc = "LSP 定义/引用列表",
+				desc = "LSP Definitions / References (Trouble)",
 			},
 			{
 				"<leader>xl",
 				"<cmd>Trouble loclist toggle<cr>",
-				desc = "位置列表 (Trouble)",
+				desc = "Location List (Trouble)",
 			},
 			{
 				"<leader>xq",
 				"<cmd>Trouble qflist toggle<cr>",
-				desc = "Quickfix 列表 (Trouble)",
+				desc = "Quickfix List (Trouble)",
 			},
 		},
 	},

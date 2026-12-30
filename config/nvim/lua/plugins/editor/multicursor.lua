@@ -41,40 +41,40 @@ return {
 	end,
 	keys = {
 		-- 上下添加光标（避开 mini.move 占用的 <M-j>/<M-k>）
-		{ "<M-Up>", "<Cmd>MultipleCursorsAddUp<CR>", mode = { "n", "i", "x" }, desc = "多光标：向上添加" },
-		{ "<M-Down>", "<Cmd>MultipleCursorsAddDown<CR>", mode = { "n", "i", "x" }, desc = "多光标：向下添加" },
-		{ "<leader>mk", "<Cmd>MultipleCursorsAddUp<CR>", mode = { "n", "x" }, desc = "多光标：向上添加" },
-		{ "<leader>mj", "<Cmd>MultipleCursorsAddDown<CR>", mode = { "n", "x" }, desc = "多光标：向下添加" },
+		{ "<M-Up>", "<Cmd>MultipleCursorsAddUp<CR>", mode = { "n", "i", "x" }, desc = "Add Cursor Above" },
+		{ "<M-Down>", "<Cmd>MultipleCursorsAddDown<CR>", mode = { "n", "i", "x" }, desc = "Add Cursor Below" },
+		{ "<leader>mk", "<Cmd>MultipleCursorsAddUp<CR>", mode = { "n", "x" }, desc = "Add Cursor Above" },
+		{ "<leader>mj", "<Cmd>MultipleCursorsAddDown<CR>", mode = { "n", "x" }, desc = "Add Cursor Below" },
 		-- 类似 VS Code Ctrl+d：逐个匹配加光标 / 跳过 / 全选匹配
 		{
 			"<C-n>",
 			"<Cmd>MultipleCursorsAddJumpNextMatch<CR>",
 			mode = { "n", "x" },
-			desc = "多光标：添加下一匹配",
+			desc = "Add Cursor Next Match",
 		},
 		{
 			"<leader>mn",
 			"<Cmd>MultipleCursorsJumpNextMatch<CR>",
 			mode = { "n", "x" },
-			desc = "多光标：跳过下一匹配",
+			desc = "Skip Next Match",
 		},
 		{
 			"<leader>ma",
 			"<Cmd>MultipleCursorsAddMatches<CR>",
 			mode = { "n", "x" },
-			desc = "多光标：匹配全部",
+			desc = "Add Cursors to All Matches",
 		},
 		{
 			"<leader>mx",
 			"<Cmd>MultipleCursorsLock<CR>",
 			mode = { "n", "x" },
-			desc = "多光标：冻结/解冻",
+			desc = "Lock / Unlock Cursors",
 		},
 		{
 			"<C-LeftMouse>",
 			"<Cmd>MultipleCursorsMouseAddDelete<CR>",
 			mode = { "n", "i" },
-			desc = "多光标：鼠标点选",
+			desc = "Toggle Cursor with Mouse",
 		},
 	},
 	config = function(_, opts)

@@ -173,7 +173,7 @@ return {
 		"linyisu/jj-bond.nvim",
 		cmd = "JJBond",
 		keys = {
-			{ "<leader>jb", "<cmd>JJBond<cr>", desc = "打开 jj-bond" },
+			{ "<leader>jb", "<cmd>JJBond<cr>", desc = "Open jj-bond" },
 		},
 		opts = {},
 	},
@@ -183,8 +183,8 @@ return {
 		dependencies = { "MunifTanjim/nui.nvim" },
 		cmd = "CodeDiff",
 		keys = {
-			{ "<leader>ga", function() toggle_codediff("explorer", "CodeDiff") end, desc = "开关差异审查 (CodeDiff)" },
-			{ "<leader>gh", function() toggle_codediff("history", "CodeDiff history") end, desc = "开关提交历史 (CodeDiff)" },
+			{ "<leader>ga", function() toggle_codediff("explorer", "CodeDiff") end, desc = "Toggle Diff Review (CodeDiff)" },
+			{ "<leader>gh", function() toggle_codediff("history", "CodeDiff history") end, desc = "Toggle Commit History (CodeDiff)" },
 		},
 		opts = {
 			explorer = {

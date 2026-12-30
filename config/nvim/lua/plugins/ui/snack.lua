@@ -225,75 +225,75 @@ return {
 
 	keys = {
 		-- 顶部常用入口
-		pkey("<leader>,", "buffers", "切换缓冲区"),
-		pkey("<leader>/", "grep", "全局搜索文本"),
-		pkey("<leader>:", "command_history", "命令历史"),
-		pkey("<leader>n", "notifications", "通知历史"),
-		{ "<leader>e", function() Snacks.explorer() end, desc = "文件树" },
-		{ "<leader>h", function() Snacks.dashboard() end, desc = "首页" },
+		pkey("<leader>,", "buffers", "Switch Buffer"),
+		pkey("<leader>/", "grep", "Grep (Root)"),
+		pkey("<leader>:", "command_history", "Command History"),
+		pkey("<leader>n", "notifications", "Notification History"),
+		{ "<leader>e", function() Snacks.explorer() end, desc = "File Explorer" },
+		{ "<leader>h", function() Snacks.dashboard() end, desc = "Dashboard" },
 
 		-- Find（文件与项目）
-		pkey("<leader>fb", "buffers", "已打开缓冲区"),
-		{ "<leader>fc", function() Snacks.picker.files({ cwd = vim.fn.stdpath("config") }) end, desc = "查找配置文件" },
-		pkey("<leader>ff", "files", "查找文件"),
-		pkey("<leader>fg", "git_files", "查找 Git 文件"),
-		pkey("<leader>fp", "projects", "切换项目"),
-		pkey("<leader>fr", "recent", "最近打开文件"),
+		pkey("<leader>fb", "buffers", "Buffers"),
+		{ "<leader>fc", function() Snacks.picker.files({ cwd = vim.fn.stdpath("config") }) end, desc = "Find Config File" },
+		pkey("<leader>ff", "files", "Find Files"),
+		pkey("<leader>fg", "git_files", "Find Git Files"),
+		pkey("<leader>fp", "projects", "Projects"),
+		pkey("<leader>fr", "recent", "Recent Files"),
 
 		-- Git（仅保留与 jj colocate 兼容的只读查看/跳转项）
-		pkey("<leader>gc", "git_log", "Git 提交记录"),
-		pkey("<leader>gl", "git_log", "Git 提交日志"),
-		pkey("<leader>gL", "git_log_line", "当前行 Git 历史"),
-		pkey("<leader>gs", "git_status", "Git 状态"),
-		pkey("<leader>gd", "git_diff", "Git 差异块"),
-		pkey("<leader>gf", "git_log_file", "当前文件 Git 历史"),
-		{ "<leader>gb", function() Snacks.gitbrowse() end, mode = { "n", "x" }, desc = "浏览器打开 Git 链接" },
+		pkey("<leader>gc", "git_log", "Git Commits"),
+		pkey("<leader>gl", "git_log", "Git Log"),
+		pkey("<leader>gL", "git_log_line", "Git Log Line"),
+		pkey("<leader>gs", "git_status", "Git Status"),
+		pkey("<leader>gd", "git_diff", "Git Diff Hunks"),
+		pkey("<leader>gf", "git_log_file", "Git Log File"),
+		{ "<leader>gb", function() Snacks.gitbrowse() end, mode = { "n", "x" }, desc = "Git Browse" },
 
 		-- Search（搜索与历史）
-		pkey("<leader>sb", "lines", "搜索当前文件行"),
-		pkey("<leader>sB", "grep_buffers", "搜索已打开缓冲区"),
-		pkey("<leader>sg", "grep", "全局搜索文本"),
-		pkey("<leader>sw", "grep_word", "搜索光标词/选中", { mode = { "n", "x" } }),
-		pkey('<leader>s"', "registers", "搜索寄存器"),
-		pkey("<leader>s/", "search_history", "搜索历史"),
-		pkey("<leader>sa", "autocmds", "自动命令"),
-		pkey("<leader>sc", "command_history", "命令历史"),
-		pkey("<leader>sC", "commands", "所有命令"),
-		pkey("<leader>sd", "diagnostics", "项目诊断"),
-		pkey("<leader>sD", "diagnostics_buffer", "当前文件诊断"),
-		pkey("<leader>sh", "help", "帮助文档"),
-		pkey("<leader>sH", "highlights", "高亮组"),
-		pkey("<leader>si", "icons", "图标搜索"),
-		pkey("<leader>sj", "jumps", "跳转记录"),
-		pkey("<leader>sk", "keymaps", "搜索快捷键"),
-		pkey("<leader>sl", "loclist", "位置列表"),
-		pkey("<leader>sm", "marks", "书签列表"),
-		pkey("<leader>sM", "man", "Man 手册"),
-		pkey("<leader>sp", "lazy", "搜索插件配置"),
-		pkey("<leader>sq", "qflist", "Quickfix 列表"),
-		pkey("<leader>sR", "resume", "恢复上次搜索"),
-		pkey("<leader>su", "undo", "撤销历史"),
-		pkey("<leader>uC", "colorschemes", "切换配色方案"),
+		pkey("<leader>sb", "lines", "Buffer Lines"),
+		pkey("<leader>sB", "grep_buffers", "Grep Open Buffers"),
+		pkey("<leader>sg", "grep", "Grep"),
+		pkey("<leader>sw", "grep_word", "Grep Word / Selection", { mode = { "n", "x" } }),
+		pkey('<leader>s"', "registers", "Registers"),
+		pkey("<leader>s/", "search_history", "Search History"),
+		pkey("<leader>sa", "autocmds", "Autocmds"),
+		pkey("<leader>sc", "command_history", "Command History"),
+		pkey("<leader>sC", "commands", "Commands"),
+		pkey("<leader>sd", "diagnostics", "Diagnostics"),
+		pkey("<leader>sD", "diagnostics_buffer", "Buffer Diagnostics"),
+		pkey("<leader>sh", "help", "Help Pages"),
+		pkey("<leader>sH", "highlights", "Highlights"),
+		pkey("<leader>si", "icons", "Icons"),
+		pkey("<leader>sj", "jumps", "Jumps"),
+		pkey("<leader>sk", "keymaps", "Keymaps"),
+		pkey("<leader>sl", "loclist", "Location List"),
+		pkey("<leader>sm", "marks", "Marks"),
+		pkey("<leader>sM", "man", "Man Pages"),
+		pkey("<leader>sp", "lazy", "Search Plugin Spec"),
+		pkey("<leader>sq", "qflist", "Quickfix List"),
+		pkey("<leader>sR", "resume", "Resume Search"),
+		pkey("<leader>su", "undo", "Undo History"),
+		pkey("<leader>uC", "colorschemes", "Colorschemes"),
 
 		-- LSP 跳转与符号
-		pkey("gd", "lsp_definitions", "跳转到定义"),
-		pkey("gD", "lsp_declarations", "跳转到声明"),
-		pkey("gr", "lsp_references", "查找引用", { nowait = true }),
-		pkey("gI", "lsp_implementations", "跳转到实现"),
-		pkey("gy", "lsp_type_definitions", "跳转到类型定义"),
-		pkey("<leader>ss", "lsp_symbols", "当前文件符号"),
-		pkey("<leader>sS", "lsp_workspace_symbols", "工作区符号"),
+		pkey("gd", "lsp_definitions", "Goto Definition"),
+		pkey("gD", "lsp_declarations", "Goto Declaration"),
+		pkey("gr", "lsp_references", "References", { nowait = true }),
+		pkey("gI", "lsp_implementations", "Goto Implementation"),
+		pkey("gy", "lsp_type_definitions", "Goto Type Definition"),
+		pkey("<leader>ss", "lsp_symbols", "LSP Symbols"),
+		pkey("<leader>sS", "lsp_workspace_symbols", "LSP Workspace Symbols"),
 
 		-- 视图、Buffer 与其他工具
-		{ "<leader>z", function() Snacks.zen() end, desc = "切换禅模式" },
-		{ "<leader>Z", function() Snacks.zen.zoom() end, desc = "放大当前窗口" },
-		{ "<leader>.", function() Snacks.scratch() end, desc = "开关草稿本" },
-		{ "<leader>S", function() Snacks.scratch.select() end, desc = "选择草稿本" },
-		{ "<leader>bd", function() require("utils.buffers").close() end, desc = "关闭当前缓冲区" },
-		{ "<leader>cR", function() Snacks.rename.rename_file() end, desc = "重命名当前文件" },
-		{ "<leader>un", function() Snacks.notifier.hide() end, desc = "关闭所有通知" },
-		{ "]]", function() Snacks.words.jump(vim.v.count1) end, mode = { "n", "t" }, desc = "下一个同词引用" },
-		{ "[[", function() Snacks.words.jump(-vim.v.count1) end, mode = { "n", "t" }, desc = "上一个同词引用" },
+		{ "<leader>z", function() Snacks.zen() end, desc = "Toggle Zen Mode" },
+		{ "<leader>Z", function() Snacks.zen.zoom() end, desc = "Toggle Zoom" },
+		{ "<leader>.", function() Snacks.scratch() end, desc = "Toggle Scratch Buffer" },
+		{ "<leader>S", function() Snacks.scratch.select() end, desc = "Select Scratch Buffer" },
+		{ "<leader>bd", function() require("utils.buffers").close() end, desc = "Delete Buffer" },
+		{ "<leader>cR", function() Snacks.rename.rename_file() end, desc = "Rename File" },
+		{ "<leader>un", function() Snacks.notifier.hide() end, desc = "Dismiss All Notifications" },
+		{ "]]", function() Snacks.words.jump(vim.v.count1) end, mode = { "n", "t" }, desc = "Next Reference" },
+		{ "[[", function() Snacks.words.jump(-vim.v.count1) end, mode = { "n", "t" }, desc = "Prev Reference" },
 	},
 
 	config = function(_, opts)
@@ -437,21 +437,21 @@ return {
 				vim.ui.select = Snacks.picker.select
 
 				-- 常用 UI 开关（<leader>u*）
-				Snacks.toggle.option("spell", { name = "拼写检查" }):map("<leader>us")
-				Snacks.toggle.option("wrap", { name = "自动换行" }):map("<leader>uw")
-				Snacks.toggle.option("relativenumber", { name = "相对行号" }):map("<leader>uL")
-				Snacks.toggle.diagnostics({ name = "诊断提示" }):map("<leader>ud")
-				Snacks.toggle.line_number({ name = "行号" }):map("<leader>ul")
+				Snacks.toggle.option("spell", { name = "Spelling" }):map("<leader>us")
+				Snacks.toggle.option("wrap", { name = "Wrap" }):map("<leader>uw")
+				Snacks.toggle.option("relativenumber", { name = "Relative Number" }):map("<leader>uL")
+				Snacks.toggle.diagnostics({ name = "Diagnostics" }):map("<leader>ud")
+				Snacks.toggle.line_number({ name = "Line Numbers" }):map("<leader>ul")
 				Snacks.toggle
-					.option("conceallevel", { name = "隐藏标记", off = 0, on = vim.o.conceallevel > 0 and vim.o.conceallevel or 2 })
+					.option("conceallevel", { name = "Conceal", off = 0, on = vim.o.conceallevel > 0 and vim.o.conceallevel or 2 })
 					:map("<leader>uc")
-				Snacks.toggle.treesitter({ name = "语法高亮" }):map("<leader>uT")
+				Snacks.toggle.treesitter({ name = "Treesitter Highlight" }):map("<leader>uT")
 				Snacks.toggle
-					.option("background", { off = "light", on = "dark", name = "深色背景" })
+					.option("background", { off = "light", on = "dark", name = "Dark Background" })
 					:map("<leader>ub")
-				Snacks.toggle.inlay_hints({ name = "内联提示" }):map("<leader>uh")
-				Snacks.toggle.indent({ name = "缩进参考线" }):map("<leader>ug")
-				Snacks.toggle.dim({ name = "聚焦暗化" }):map("<leader>uD")
+				Snacks.toggle.inlay_hints({ name = "Inlay Hints" }):map("<leader>uh")
+				Snacks.toggle.indent({ name = "Indent Guides" }):map("<leader>ug")
+				Snacks.toggle.dim({ name = "Dimming" }):map("<leader>uD")
 			end,
 		})
 	end,

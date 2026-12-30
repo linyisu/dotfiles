@@ -9,7 +9,7 @@ return {
 	},
 	{
 		"hedyhli/outline.nvim",
-		keys = { { "<leader>cs", "<cmd>Outline<cr>", desc = "开关代码大纲" } },
+		keys = { { "<leader>cs", "<cmd>Outline<cr>", desc = "Toggle Outline" } },
 		cmd = "Outline",
 		opts = function()
 			local Cfg = require("config")
